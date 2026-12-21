@@ -420,6 +420,10 @@ body.v19scope .tag { visibility: hidden; }
   #v20Ride .icon-btn { white-space: nowrap; font-size: 14px; padding: 5px 7px; }
   #v20Ride .spd b { font-size: 20px; min-width: 28px; }
 }
+.v20-fly { position: fixed; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 190px); z-index: 32; display: flex; flex-direction: column; gap: 8px; }
+.v20-fly[hidden] { display: none; } .v20-fly .icon-btn { width: 72px; height: 62px; font-size: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px; touch-action: none; }
+.v20-fly .icon-btn small { font-size: 11px; } .v20-fly .icon-btn.on { background: #ffd54f; } .v20-fly .v20-rocket { background: linear-gradient(#ff8a65, #ff5252); color: #fff; }
+body.touch .veh-pad.v20hide { display: none !important; }
 
 </style></head><body>
 <title>우리 가족 보물섬</title>
@@ -1032,6 +1036,7 @@ body.night kbd { background: rgba(40,60,130,.9); color: #fff; border-color: rgba
 <div id="v20Yt" hidden><div class="hd"><span id="v20YtName"></span><button class="icon-btn" id="v20YtX">✕</button></div><iframe id="v20YtFrame" allow="autoplay; encrypted-media" allowfullscreen></iframe><div id="v20YtMsg" hidden></div><a id="v20YtOpen" target="_blank" rel="noopener">▶ 유튜브에서 듣기</a></div>
 <div id="v20Sleep" class="v20-sleep" hidden></div>
 <button id="v20JumpBtn" class="icon-btn v20-jumpbtn" hidden>🌍 순간이동</button>
+<div id="v20Fly" class="v20-fly" hidden><button class="icon-btn" id="v20FlyUp">⬆️<small>올라가기</small></button><button class="icon-btn" id="v20FlyDown">⬇️<small>내려가기</small></button><button class="icon-btn v20-rocket" id="v20FlyRocket">🚀<small>하늘 높이</small></button></div>
 
 <div id="v16Send" class="v16-ov" hidden role="dialog" aria-label="가족에게 돈 보내기">
   <div class="v16-card">
@@ -18338,7 +18343,7 @@ function frame20W(dt, T, now) {
 // 🏰 Neuschwanstein: white walls, tall towers with slate cones, a red gatehouse, and a throne hall you can enter
 function buildNeusch20(G, W) {
   const gb = GB19(), M = wmats19();
-  const R = { u: 0, v: -6, hu: 12, hv: 4.6, y0: 0.3, top: 9 }; roomMesh19(gb, 'marbleIn', R, { N: [3.4, 4.6] }, 'castle'); hall20(W, R, 3.4); addSolid19(W, 0, -6, 13.6, 6, 0, 30, true);
+  const R = { u: 0, v: -6, hu: 12, hv: 4.6, y0: 0.3, top: 9 }; roomMesh19(gb, 'marbleIn', R, { N: [3.4, 4.6] }, 'castle'); hall20(W, R, 3.4); addSolid19(W, 0, -6.7, 13.6, 5.3, 0, 30, true);
   gb.box('castle', 26.8, 13, 10.6, 0, 0.3 + 9 + 0.7 + 6.5, -6); gb.box('slate', 27.4, 1, 6.2, 0, 23.4, -8.2, 0, 0.7); gb.box('slate', 27.4, 1, 6.2, 0, 23.4, -3.8, 0, -0.7);
   for (let i = -5; i <= 5; i++) for (let f = 0; f < 3; f++) { if (f === 0 && Math.abs(i) < 1) continue; gb.box('dark', 0.9, 1.8, 0.2, i * 2.3, 4 + f * 5, -0.75); gb.box('dark', 0.9, 1.8, 0.2, i * 2.3, 4 + f * 5, -11.25); }
   const tower = (u, v, r, h, rr) => { gb.geo('castle', new THREE.CylinderGeometry(r, r * 1.05, h, 18), u, h / 2, v); gb.geo('slate', new THREE.ConeGeometry(rr || r * 1.25, r * 2.8, 18), u, h + r * 1.4, v); gb.geo('gold', new THREE.CylinderGeometry(0.06, 0.06, 2.4, 5), u, h + r * 2.8 + 1, v); for (let k = 0; k < 6; k++) gb.box('dark', 0.6, 1.4, 0.2, u + Math.sin(k) * (r + 0.05), h - 3 - (k % 2) * 4, v + Math.cos(k) * (r + 0.05), k); const [wx, wz] = l2w19(W, u, v); TR19.cols.push({ x: wx + TRV.x, z: wz + TRV.z, r: r + 0.2, y0: W.y - 2, y1: W.y + h }); };
@@ -18358,7 +18363,7 @@ function buildNeusch20(G, W) {
 // 👑 Versailles: a long palace, the Hall of Mirrors, gardens with a fountain and the Grand Canal
 function buildVersa20(G, W) {
   const gb = GB19(), M = wmats19();
-  const R = { u: 0, v: -14, hu: 34, hv: 4.4, y0: 0.3, top: 10 }; roomMesh19(gb, 'parquet', R, { N: [3.6, 5] }, 'cream'); hall20(W, R, 3.6); [-1, 1].forEach(s => { gb.box('cream', 12, 11, 16, s * 40, 5.5, -16); addSolid19(W, s * 40, -16, 6, 8, 0, 12); }); addSolid19(W, 0, -16, 46, 8, 0, 20, true);
+  const R = { u: 0, v: -14, hu: 34, hv: 4.4, y0: 0.3, top: 10 }; roomMesh19(gb, 'parquet', R, { N: [3.6, 5] }, 'cream'); hall20(W, R, 3.6); [-1, 1].forEach(s => { gb.box('cream', 12, 11, 16, s * 40, 5.5, -16); addSolid19(W, s * 40, -16, 6, 8, 0, 12); }); addSolid19(W, 0, -16.8, 46, 7.2, 0, 20, true);
   gb.box('cream', 92, 4, 16, 0, 13, -16); gb.box('slate', 92.4, 1.2, 15, 0, 15.6, -16); ROW20(gb, 'goldW', 23, -44, 4, 15.2, -8.2, 0.7, 0.6, 0.3);
   gb.box('cream', 22, 11.5, 12, 0, 5.75, -26.4); [-1, 1].forEach(s => { gb.box('cream', 18, 11.5, 22, s * 38, 5.75, -27); addSolid19(W, s * 38, -27, 9, 11, 0, 12); gb.box('slate', 18.2, 1, 22.2, s * 38, 12, -27); });
   for (let i = -16; i <= 16; i++) { gb.box('dark', 1.4, 3.6, 0.2, i * 2.05, 3.6, -9.6 - 0.06 + 0.0); if (i % 2 === 0) gb.box('dark', 1.2, 2, 0.2, i * 2.05, 13.4, -7.95); }
@@ -18462,7 +18467,7 @@ function buildGbk20(G, W) {
   gb.box('sandF', 4, 0.06, 54, 0, 0.04, 8);
   // Geunjeongjeon
   gb.box('lime', 32, 1.2, 24, 0, 0.6, -18); gb.box('lime', 27, 1.2, 19, 0, 1.8, -18); for (let i = 0; i < 4; i++) gb.box('lime', 4, 0.6, 1, 0, 0.3 + i * 0.6, -5.8 - i * 0.8 + 0.0);
-  const R = { u: 0, v: -18, hu: 10, hv: 5.6, y0: 2.4, top: 7.6 }; roomMesh19(gb, 'parquet', R, { N: [4, 5.4] }, 'redP'); hall20(W, R, 4); terrace20(W, { u: 0, v: -18, hu: 13.5, hv: 9.5, y0: 2.4 }, { u: 0, v: -6.75, hu: 2.1, hv: 2.25, y0: 2.4, y1: 0.15 }); WD19.blocks.push((lx, lz, y) => { if (y > W.y + 0.8) return false; const [u, v] = w2l19(W, lx, lz); return Math.abs(u) < 16.2 && v > -30.2 && v < -5.8 && !(Math.abs(u) < 2.2 && v > -9.5); }); addSolid19(W, 0, -18, 11.3, 7, 1, 20, true);
+  const R = { u: 0, v: -18, hu: 10, hv: 5.6, y0: 2.4, top: 7.6 }; roomMesh19(gb, 'parquet', R, { N: [4, 5.4] }, 'redP'); hall20(W, R, 4); terrace20(W, { u: 0, v: -18, hu: 13.5, hv: 9.5, y0: 2.4 }, { u: 0, v: -6.75, hu: 2.1, hv: 2.25, y0: 2.4, y1: 0.15 }); WD19.blocks.push((lx, lz, y) => { if (y > W.y + 0.8) return false; const [u, v] = w2l19(W, lx, lz); return Math.abs(u) < 16.2 && v > -30.2 && v < -5.8 && !(Math.abs(u) < 2.2 && v > -9.5); }); addSolid19(W, 0, -18.7, 11.3, 6.3, 1, 20, true);
   for (let i = 0; i < 6; i++) [-1, 1].forEach(s => gb.geo('redP', new THREE.CylinderGeometry(0.35, 0.35, 7.6, 10), -10 + i * 4, 2.4 + 3.8, -18 + s * 6.4));
   gb.box('dancheong', 22, 1.2, 13.4, 0, 10.7, -18); hipRoof20(gb, 0, 11.2, -18, 28, 18, 3); gb.box('dancheong', 15, 1.4, 8.4, 0, 14.6, -18); hipRoof20(gb, 0, 15.2, -18, 21, 12.5, 3.4);
   gb.box('goldW', 3.2, 2.2, 1.8, 0, 3.5, -21.5); gb.box('goldW', 1.4, 1.2, 1.2, 0, 5.1, -22); const ir = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), new THREE.MeshLambertMaterial({ map: irwol20(), emissive: 0x1a1a1a })); ir.position.set(0, 6.2, -23.3); G.add(ir);
@@ -19302,7 +19307,7 @@ function rideAction20() {
   if (RIDE20.on) { const o = rideBase20(RIDE20.on.owner, RIDE20.on.kind); if (o && spotsOf20(o) !== SEATS20) return { t: '🏠 캠핑카 생활', f: () => typeof rvPanel20 === 'function' && rvPanel20() }; return { t: '🚪 차에서 내리기', f: () => leaveRide20() }; }
   const n = rideNear20(); if (!n) return null;
   const rv = spotsOf20(n.o) !== SEATS20;
-  if (n.kind === 'p') return n.owner === pf.id ? { t: '🚐 내 캠핑카 타기 (운전 / 안으로)', f: () => rvChoose20() } : { t: `🚐 ${n.who}네 캠핑카에 들어가기`, f: () => joinRide20(n.owner, 'p') };
+  if (n.kind === 'p') return n.owner === pf.id ? { t: '🚐 내 캠핑카 타기', f: () => rvChoose20() } : { t: `🚐 ${n.who}네 캠핑카에 들어가기`, f: () => joinRide20(n.owner, 'p') };
   return { t: rv ? `🚐 ${n.who}네 캠핑카에 같이 타기` : `👨‍👩‍👧 ${n.who} 차에 같이 타기`, f: () => joinRide20(n.owner, 'c') };
 }
 function joinRide20(owner, kind, idx) {
@@ -19601,7 +19606,9 @@ startDrive19 = (_s => function (id, x, z, rot) { const C = CAR19[id]; if (C && C
 goTo = (_g => function (loc, x, z, y, yaw) { if (RV20.parked && loc !== state.loc) rvUnpark20(); return _g(loc, x, z, y, yaw); })(goTo);
 // the RV can't squeeze where a jeep goes: check its corners too
 carCan19 = (_c => function (x, z) {
-  if (!_c(x, z)) return false; const D = V19.drv; if (!D || D.C.body !== 'rv') return true;
+  if (!_c(x, z)) return false; const D = V19.drv; if (!D) return true;
+  if (state.loc === 'travel' && !V20U.rescue) { const g = carGround19(x, z); if (state.y - g > 3.2 || g - state.y > 1.8) return false; }   // no driving off cliffs or up walls
+  if (D.C.body !== 'rv') return true;
   const fx = Math.sin(D.yaw), fz = Math.cos(D.yaw), rx = fz, rz = -fx, cx = x + rx * 0.45 * CAR_S19 - fx * 0.15 * CAR_S19, cz = z + rz * 0.45 * CAR_S19 - fz * 0.15 * CAR_S19;
   return _c(cx + fx * 5.6, cz + fz * 5.6) && _c(cx - fx * 5.6, cz - fz * 5.6);
 })(carCan19);
@@ -19832,6 +19839,91 @@ campBtn19 = (_c => function () {
   return _c();
 })(campBtn19);
 
+// ---------- 🛟 stuck cars: keep the car upright, and pull it out if it can't move ----------
+const V20U = { t: 0, x: 0, z: 0, rescue: 0 };
+drivePhysics19 = (_d => function (dt) {
+  const r = _d(dt), D = V19.drv; if (!D) return r;
+  const lim = D.C.body === 'rv' ? 0.22 : 0.32; D.pitch = Math.max(-lim, Math.min(lim, D.pitch)); D.roll = Math.max(-lim, Math.min(lim, D.roll));
+  const car = D.o.userData.car; car.rotation.x = -D.pitch; car.rotation.z = D.roll - D.steer * Math.min(1, Math.abs(D.v) / 30) * 0.05;
+  // stuck check: pressing the pedal for 2.5 s but the car barely moved
+  const I = driveInput19(), push = I.joy ? I.m > 0.2 : (I.iy !== 0); const p = player.position;
+  if (!push) { V20U.t = 0; V20U.x = p.x; V20U.z = p.z; }
+  else { if (!V20U.t) { V20U.t = performance.now(); V20U.x = p.x; V20U.z = p.z; } else if (Math.hypot(p.x - V20U.x, p.z - V20U.z) > 2.5) { V20U.t = performance.now(); V20U.x = p.x; V20U.z = p.z; } else if (performance.now() - V20U.t > 2500) { V20U.t = 0; carRescue20(true); } }
+  return r;
+})(drivePhysics19);
+function carRescue20(auto) {
+  const D = V19.drv; if (!D || !player) return; V20U.rescue = 1;
+  const p = player.position, ok = (px, pz) => { const cx = px + Math.cos(D.yaw) * 0.45 * CAR_S19, cz = pz - Math.sin(D.yaw) * 0.45 * CAR_S19, fx = Math.sin(D.yaw), fz = Math.cos(D.yaw); return carCan19(cx, cz) && carCan19(cx + fx * 3.6, cz + fz * 3.6) && carCan19(cx - fx * 3.4, cz - fz * 3.4) && (state.loc !== 'travel' || hT19(cx, cz) > -0.4); };
+  let best = null;
+  try {
+    for (let rr = 6; rr <= 420 && !best; rr += rr < 60 ? 6 : 20) { let cand = []; for (let a = 0; a < 24; a++) { const ang = a / 24 * Math.PI * 2, x = p.x + Math.sin(ang) * rr, z = p.z + Math.cos(ang) * rr; if (ok(x, z)) cand.push([x, z, state.loc === 'travel' && typeof surface19 === 'function' && surface19(x, z) === 'road' ? 0 : 1]); } if (cand.length) { cand.sort((a, b) => a[2] - b[2]); best = cand[0]; } }
+  } finally { V20U.rescue = 0; }
+  if (!best) { if (!auto) toast('🛟 근처에 차를 놓을 곳이 없어요. 내려서 🌍 순간이동을 써 봐요'); return; }
+  screenFlash('rgba(255,255,255,1)', 0.45, 400); beep([523, 659, 784], 0.08);
+  p.x = best[0]; p.z = best[1]; state.y = carGround19(p.x, p.z); D.v = 0; D.yv = 0; D.pitch = D.roll = 0; V20U.t = 0;
+  toast(auto ? '🛟 차가 끼었네요! 레커차가 와서 꺼내 줬어요' : '🛟 차를 빼냈어요!');
+}
+{ const bx = $('v19Car').querySelector('.btns'), b = document.createElement('button'); b.className = 'icon-btn v20b'; b.id = 'v20Rescue'; b.textContent = '🛟'; b.title = '차가 끼었을 때 꺼내기'; b.onclick = () => carRescue20(false); bx.prepend(b); }
+// ---------- 🐲 dragon flying: go up / down (higher than before), and 🚀 shoot up into the sky ----------
+const FLY20 = { up: false, down: false, rocket: 0 };
+[['v20FlyUp', 'up'], ['v20FlyDown', 'down']].forEach(([id, k]) => { const b = $(id), set = v => { FLY20[k] = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', e => { e.preventDefault(); set(true); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => set(false))); });
+$('v20FlyRocket').onclick = () => dragonRocket20();
+function dragonRocket20() {
+  const R = V11.ride; if (!R || R.landing) return; R.rocket = performance.now() + 2600; camShake(0.6); screenFlash('rgba(255,240,200,1)', 0.35, 300); whooshUp && whooshUp();
+  if (audio) { sfxNoise(1.6, 900, 'bandpass', 0.35); const t = audio.currentTime; for (let i = 0; i < 6; i++) tone(220 + i * 90, t + i * 0.12, 0.2, 'sawtooth', 0.04); }
+  toast('🚀 하늘 높이 슝~! 구름 위까지 솟구쳐요'); if (typeof say === 'function') say('🚀 드래곤 타고 하늘 높이!');
+}
+physicsY = (_py => function (dt) {
+  const R = V11.ride; if (!R || V11.fling || R.landing || (R.loc && R.loc !== state.loc)) return _py(dt);
+  R.loc = state.loc; const age = (Date.now() - R.t0) / 1000, now = performance.now();
+  const up = (keys.Space || VP.up || FLY20.up ? 1 : 0) - (keys.KeyX || VP.down || FLY20.down ? 1 : 0);
+  const cap = state.loc === 'travel' ? 420 : 220, g = gY(player.position.x, player.position.z);
+  if (R.rocket && now < R.rocket) { R.alt = Math.min(cap, R.alt + 95 * dt); if (Math.random() < 0.6) spark(player.position.x, state.y - 0.5, player.position.z, (Math.random() - 0.5) * 3, -6 - Math.random() * 4, (Math.random() - 0.5) * 3, Math.random() < 0.5 ? 0xffd54f : 0xff7043, 0.8, true, 0); }
+  else R.alt = Math.max(0, Math.min(cap, R.alt + up * (14 + R.alt * 0.04) * dt));
+  if (age < 1.4) R.alt = Math.max(R.alt, age * 5);
+  state.y += (R.alt + g - state.y) * Math.min(1, dt * 3); state.vy = 0; state.ground = state.y;
+})(physicsY);
+// ---------- 🚗 call my car right here ----------
+{ const row = $('v19CampBtn').parentElement, b = document.createElement('button'); b.className = 'icon-btn'; b.id = 'v20CallCar'; b.textContent = '🚗 내 차 부르기'; row.append(b); b.onclick = () => openCallCar20(); }
+function openCallCar20() {
+  if (state.loc !== 'travel' && state.loc !== 'sky') { toast('차는 여행섬과 하늘섬에서 부를 수 있어요'); return; }
+  if (V19.drv) { toast('벌써 운전 중이에요'); return; } if (RIDE20.on) { toast('먼저 차에서 내려요'); return; }
+  const b = myBag(), mine = (b.cars || []).filter(id => CAR19[id]);
+  ov19('🚗 내 차 부르기', '고른 차가 바로 내 옆에 나타나요. 바로 운전할 수 있어요!', box => {
+    [...mine, 'rent_jeep', 'rent_rv'].forEach(id => { const C = CAR19[id]; box.append(itemBtn(C.body === 'rv' ? '🚐' : '🚗', `${C.br === '여행섬' ? '' : C.br + ' '}${C.n}`, C.rent ? '무료 대여' : '내 차', () => callCar20(id), { color: C.c })); });
+  });
+}
+function callCar20(id) {
+  ovClose19(); const C = CAR19[id]; if (!C || !player) return; if (V11.ride) endPetRide(true);
+  const yaw = player.rotation.y, p = player.position, rx = Math.cos(yaw), rz = -Math.sin(yaw), fx = Math.sin(yaw), fz = Math.cos(yaw);
+  const fits = (x, z) => { const ok = q => carCan19(q[0], q[1]); return ok([x, z]) && ok([x + fx * 3.6, z + fz * 3.6]) && ok([x - fx * 3.4, z - fz * 3.4]) && (state.loc !== 'travel' || hT19(x, z) > -0.4); };
+  let spot = null; const cx = p.x + rx * 0.45 * CAR_S19, cz = p.z + rz * 0.45 * CAR_S19; V20U.rescue = 1;
+  try { if (fits(cx, cz)) spot = [cx, cz]; for (let rr = 4; rr <= 60 && !spot; rr += 4) for (let a = 0; a < 16 && !spot; a++) { const an = a / 16 * Math.PI * 2, x = cx + Math.sin(an) * rr, z = cz + Math.cos(an) * rr; if (fits(x, z)) spot = [x, z]; } } finally { V20U.rescue = 0; }
+  if (!spot) { toast('여기는 차가 들어올 자리가 없어요. 넓은 땅이나 도로로 가요'); return; }
+  screenFlash('rgba(255,255,255,1)', 0.4, 350); beep([523, 784, 1047], 0.08); startDrive19(id, spot[0], spot[1], yaw);
+  if (V19.drv) toast(`✨ ${C.n} 소환! 바로 출발할 수 있어요`);
+}
+// ---------- 🧗 stuck while walking (a cliff edge, or inside a building): help out ----------
+const WK20 = { t: 0, x: 0, z: 0 };
+function walkStuck20() {
+  if (state.loc !== 'travel' || !player || V19.drv || RIDE20.on || V11.ride || V19.swim || state.flying || !state.playing || uiBusy()) { WK20.t = 0; return; }
+  const push = keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || (joy.active && Math.hypot(joy.x, joy.y) > 0.4), p = player.position, now = performance.now();
+  if (!push) { WK20.t = 0; return; }
+  if (!WK20.t || Math.hypot(p.x - WK20.x, p.z - WK20.z) > 1.2) { WK20.t = now; WK20.x = p.x; WK20.z = p.z; return; }
+  const inRoom = typeof caveIn19 === 'function' && caveIn19(p.x, p.z) && roomAt19(p.x - TRV.x, p.z - TRV.z, state.y);
+  if (now - WK20.t < (inRoom ? 5000 : 3000)) return; WK20.t = 0;
+  const yaw = state.yaw, fx = Math.sin(yaw), fz = Math.cos(yaw), good = (x, z) => { const lx = x - TRV.x, lz = z - TRV.z; if (sdf20(lx, lz) < 1 || hT19(x, z) < -0.3) return false; if (inSolid19(lx, lz) || caveIn19(x, z) || colHit19(x, z, hT19(x, z))) return false; for (const B of WD19.blocks) if (B(lx, lz, hT19(x, z))) return false; return true; };
+  let best = null;
+  for (let rr = 2; rr <= 40 && !best; rr += 1.5) { const c = []; for (let a = 0; a < 16; a++) { const an = yaw + a / 16 * Math.PI * 2, x = p.x + Math.sin(an) * rr, z = p.z + Math.cos(an) * rr; if (good(x, z)) c.push([x, z, Math.abs(Math.atan2(Math.sin(an - yaw), Math.cos(an - yaw)))]); } if (c.length) { c.sort((a, b) => a[2] - b[2]); best = c[0]; } }
+  if (!best) return; p.x = best[0]; p.z = best[1]; state.y = hT19(p.x, p.z) + 0.1; state.vy = 0; TR19.lastP = null; beep([392, 523, 659], 0.08);
+  toast(inRoom ? '🚪 길을 잃었나요? 밖으로 데려다줬어요' : '🧗 영차! 막힌 곳을 넘어갔어요');
+}
+function fly20Frame() {
+  const on = !!V11.ride && state.playing; const el = $('v20Fly'); if (el.hidden === on) el.hidden = !on; const vp = $('vehPad'); if (vp) vp.classList.toggle('v20hide', on);
+  if (!on) { FLY20.up = FLY20.down = false; }
+}
+rvFrame20 = (_f => function (dt, T, now) { _f(dt, T, now); try { walkStuck20(); fly20Frame(); const cb = $('v20CallCar'); if (cb) cb.hidden = !!V19.drv; } catch (e) { if ((V19.e25 = (V19.e25 || 0) + 1) < 5) console.error('v20 extra', e); } })(rvFrame20);
+
 // ======================= v19 ⑨ 매 프레임 · 저장 · 행동 버튼 =======================
 cleanBag = (_cb => function (v) {
   const b = _cb(v); if (!v || typeof v !== 'object') return b;
@@ -19910,6 +20002,9 @@ Object.assign(window.__v20, { walkTravel19, groundAt19, caveWalk19, colHit19, hL
 Object.assign(window.__v20, { LF20, liftAction20, liftGo20 });
 Object.assign(window.__v20, { rvChoose20, rvDriveAgain20 });
 Object.assign(window.__v20, { endCamp19 });
+Object.assign(window.__v20, { carRescue20, V20U });
+Object.assign(window.__v20, { callCar20, openCallCar20, dragonRocket20, FLY20, walkStuck20 });
+Object.assign(window.__v20, { V11, physicsY: dt => physicsY(dt) });
 
 window.__game = { GFX, state, chests, startGame, startDance, say, playSong, get song() { return song; }, get player() { return player; }, remotes };
 })();
