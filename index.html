@@ -19302,7 +19302,7 @@ function rideAction20() {
   if (RIDE20.on) { const o = rideBase20(RIDE20.on.owner, RIDE20.on.kind); if (o && spotsOf20(o) !== SEATS20) return { t: '🏠 캠핑카 생활', f: () => typeof rvPanel20 === 'function' && rvPanel20() }; return { t: '🚪 차에서 내리기', f: () => leaveRide20() }; }
   const n = rideNear20(); if (!n) return null;
   const rv = spotsOf20(n.o) !== SEATS20;
-  if (n.kind === 'p') return { t: n.owner === pf.id ? '🚐 내 캠핑카에 들어가기' : `🚐 ${n.who}네 캠핑카에 들어가기`, f: () => joinRide20(n.owner, 'p') };
+  if (n.kind === 'p') return n.owner === pf.id ? { t: '🚐 내 캠핑카 타기 (운전 / 안으로)', f: () => rvChoose20() } : { t: `🚐 ${n.who}네 캠핑카에 들어가기`, f: () => joinRide20(n.owner, 'p') };
   return { t: rv ? `🚐 ${n.who}네 캠핑카에 같이 타기` : `👨‍👩‍👧 ${n.who} 차에 같이 타기`, f: () => joinRide20(n.owner, 'c') };
 }
 function joinRide20(owner, kind, idx) {
@@ -19644,7 +19644,7 @@ function rvPanel20() {
      ['🚽', '화장실', '시원하게!', () => { goSpot20('toilet'); toilet20(); }], ['🚿', '샤워하기', '깨끗하게 씻어요', () => { goSpot20('toilet'); shower20(); }],
      ['🛏️', '잠자기', '2층 침대에서 쿨쿨', () => { goSpot20(taken.has(RVK20.bed) ? 'bunk' : 'bed'); sleep20(); }], ['🪟', '창밖 풍경', '망원경으로 바깥 보기', () => { goSpot20('window'); ovClose19(); setTimeout(openScope19, 200); }],
      ['🌅', '옥상 테라스', '바람 쐬기 (세웠을 때)', () => { if (goSpot20('roof')) { ovClose19(); addPower19(3, '🌅 옥상 바람이 시원해요!'); } }], ['🎵', '노래 듣기', '노래 8곡 + 드라이브 음악', () => openRadio20()],
-     ['🚪', '내리기', '밖으로 나가요', () => { ovClose19(); leaveRide20(); }]].forEach(([e, n, s, f]) => box.append(itemBtn(e, n, s, f)));
+     ['🚪', '내리기', '밖으로 나가요', () => { ovClose19(); leaveRide20(); }]].concat(R.kind === 'p' && R.owner === pf.id ? [['🚗', '운전석에 앉기', '다시 운전해서 출발해요', () => rvDriveAgain20()]] : []).forEach(([e, n, s, f]) => box.append(itemBtn(e, n, s, f)));
     head19(box, '📍 자리 옮기기');
     RVSPOT20.forEach((S, i) => box.append(itemBtn(S.e, S.n, R.idx === i ? '✅ 지금 여기' : taken.has(i) ? '다른 가족이 있어요' : '여기로 가기', () => { if (S.roof && R.kind === 'c') { toast('달리는 중엔 옥상에 못 가요'); return; } moveSpot20(i); ovRefresh19(); }, { on: R.idx === i, dim: taken.has(i) && R.idx !== i })));
   }, true);
@@ -19808,6 +19808,30 @@ function rvLeave20() { RV20.inside = false; }
 // the camping car is long: in the sky-island parking lot it is shown a bit smaller so it fits one space
 updateParked19 = (_u => function () { _u(); for (const p of V19.parked) if (CAR19[p.id] && CAR19[p.id].body === 'rv' && p.o.scale.x !== 1.12) p.o.scale.setScalar(1.12); })(updateParked19);
 
+// my parked camping car: drive it again, or go inside
+function rvDriveAgain20() { const P = RV20.parked; if (!P) return; ovClose19(); if (RIDE20.on) leaveRide20(true); startDrive19(P.id, P.x, P.z, P.yaw); }
+function rvChoose20() {
+  ov19('🚐 내 캠핑카', '운전석에 앉아 다시 달릴까요, 아니면 안으로 들어가 놀까요?', box => {
+    box.append(itemBtn('🚗', '운전하기', '운전석에 앉아 출발해요', () => rvDriveAgain20()));
+    box.append(itemBtn('🏠', '안으로 들어가기', '소파·TV·주방·침대', () => { ovClose19(); joinRide20(pf.id, 'p'); }));
+  });
+}
+// ---------- ⛺ pack the camping set away again (tent, table, campfire) ----------
+function endCamp19(quiet) {
+  const C = V19.camp, o = V19.campO; if (!C) return; V19.camp = null; ovClose19();
+  if (o) { const s0 = o.scale.x || 1, t0 = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - t0) / 700); o.scale.setScalar(s0 * (1 - k) + 0.001); if (k < 1) requestAnimationFrame(f); else { o.parent && o.parent.remove(o); o.scale.setScalar(s0); } }; f(); }
+  if (audio) { sfxNoise(0.5, 1200, 'bandpass', 0.25); beep([784, 659, 523], 0.08); }
+  if (!quiet) { const now = Date.now(); if (now - (V19.packAt || 0) > 300000) { V19.packAt = now; addPower19(2, '⛺ 캠핑 도구를 깨끗이 정리해서 가방에 넣었어요! 불도 끄고 쓰레기도 주웠어요 (힘 +2)'); } else toast('⛺ 캠핑 도구를 정리해서 가방에 넣었어요!'); }
+  sendPresence(true);
+}
+openCook19 = (_o => function () {
+  _o(); try { if (!V19.camp || $('v19Ov').hidden || !V19.ov) return; const f = V19.ov.fill, add = box => { const b = itemBtn('🧹', '캠핑 도구 정리하기', '텐트·테이블·모닥불을 접어서 가방에 넣어요', () => endCamp19()); box.append(b); }; V19.ov.fill = box => { f(box); add(box); }; add($('v19OvList')); } catch (e) {}
+})(openCook19);
+campBtn19 = (_c => function () {
+  const C = V19.camp; if (C && player && Math.hypot(C.x - player.position.x, C.z - player.position.z) < 9 && !hasTool19('cook')) { ov19('⛺ 내 캠핑장', '요리 도구가 없으면 보물섬 상점 > 🎣 여행 도구에서 사요.', box => box.append(itemBtn('🧹', '캠핑 도구 정리하기', '텐트·테이블·모닥불을 접어서 가방에 넣어요', () => endCamp19()))); return; }
+  return _c();
+})(campBtn19);
+
 // ======================= v19 ⑨ 매 프레임 · 저장 · 행동 버튼 =======================
 cleanBag = (_cb => function (v) {
   const b = _cb(v); if (!v || typeof v !== 'object') return b;
@@ -19884,6 +19908,8 @@ Object.defineProperty(window.__v20, 'pf', { get: () => pf });
 $('v20JumpBtn').onclick = () => openJump20();
 Object.assign(window.__v20, { walkTravel19, groundAt19, caveWalk19, colHit19, hL19, roomAt19, WD19 });
 Object.assign(window.__v20, { LF20, liftAction20, liftGo20 });
+Object.assign(window.__v20, { rvChoose20, rvDriveAgain20 });
+Object.assign(window.__v20, { endCamp19 });
 
 window.__game = { GFX, state, chests, startGame, startDance, say, playSong, get song() { return song; }, get player() { return player; }, remotes };
 })();
