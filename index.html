@@ -16943,8 +16943,8 @@ const GEO20 = {
     ['일본 알프스', [[136.8, 35.2], [137.7, 36.4], [138.2, 37]], 55, 30],
   ],
   // wonders (불가사의·유적지): [lon, lat, road-avoid radius m]
-  wonders: { giza: [29.6, 28.2, 175], petra: [37.0, 31.0, 125], angkor: [104.3, 14.0, 175], chichen: [-89.0, 19.8, 75], machu: [-72.55, -13.16, 100], colos: [13.6, 42.6, 72], taj: [78.04, 27.17, 125], christ: [-44.3, -21.2, 34],
-    neusch: [10.75, 47.3, 60], versa: [1.0, 47.6, 115], eiffel: [3.6, 50.2, 60], bigben: [0.6, 52.2, 58], pisa: [11.0, 43.6, 24], parth: [22.3, 39.6, 58], mills: [5.3, 52.5, 40], basil: [37.6, 55.75, 32], gbk: [126.95, 38.45, 62], ntower: [127.05, 36.75, 26],
+  wonders: { giza: [29.6, 28.2, 175], luxor: [32.64, 25.7, 78], petra: [37.0, 31.0, 125], angkor: [104.3, 14.0, 175], chichen: [-89.0, 19.8, 75], machu: [-72.55, -13.16, 100], colos: [13.6, 42.6, 72], taj: [78.04, 27.17, 125], christ: [-44.3, -21.2, 34],
+    neusch: [10.75, 47.3, 60], versa: [1.0, 47.6, 115], eiffel: [3.6, 50.2, 60], bigben: [0.6, 52.2, 58], pisa: [11.0, 43.6, 24], parth: [22.3, 39.6, 58], mills: [5.3, 52.5, 40], basil: [37.6, 55.75, 32], hood22: [126.533, 36.874, 92], gbk: [126.95, 38.45, 62], ntower: [127.05, 36.75, 26],
     torii: [138.6, 35.9, 22], opera: [150.4, -33.3, 44], uluru: [131.04, -25.34, 75], liberty: [-74.4, 41.2, 24], nyc: [-75.6, 41.8, 80], canyon: [-112.3, 34.5, 16], kili: [37.35, -4.4, 12], sejong: [-58.0, -64.2, 26], cave: [103.0, 19.0, 140] },
   // single peaks: [name, lon, lat, height, radius]
   peaks: [
@@ -17013,11 +17013,13 @@ const TG19 = new THREE.Group(); TG19.visible = false; TG19.name = 'v19travel'; s
 const TR19 = { built: false, chunks: new Map(), buildQ: [], told: false, camSet: false, err: 0, cols: [], surfs: [] };
 const D2R19 = Math.PI / 180;
 const LON0_20 = 10, KX20 = 40, KZ20 = 44;
-const KC20 = [127.6, 36.6];   // 대한민국을 크게 부풀리는 중심
-function warp20(lon, lat) { const dx = lon - KC20[0], dy = lat - KC20[1], k = 1 + 2 * Math.exp(-(dx * dx + dy * dy) / 12.25); return [KC20[0] + dx * k, KC20[1] + dy * k]; }
+const KC20 = [127.6, 36.6], KW22 = 1;   // 대한민국을 크게 부풀리는 중심
+// v22: 대한민국을 한 번 더 2배로 (모두 합쳐 약 6배). 두 번 부풀려도 순서가 안 뒤집혀서 지도가 겹치지 않아요.
+function warp20(lon, lat) { let dx = lon - KC20[0], dy = lat - KC20[1], k = 1 + 2 * Math.exp(-(dx * dx + dy * dy) / 12.25); dx *= k; dy *= k; k = 1 + KW22 * Math.exp(-(dx * dx + dy * dy) / 100); return [KC20[0] + dx * k, KC20[1] + dy * k]; }
 function LL20(lon, lat) { const [a, b] = warp20(lon, lat); return [(a - LON0_20) * KX20, -b * KZ20]; }
 // map position → real longitude/latitude (undo the Korea warp)
-function toLL20(lx, lz) { const wl = lx / KX20 + LON0_20, wt = -lz / KZ20, dx = wl - KC20[0], dy = wt - KC20[1]; if (dx * dx + dy * dy > 200) return [wl, wt]; let px = dx, py = dy; for (let i = 0; i < 8; i++) { const k = 1 + 2 * Math.exp(-(px * px + py * py) / 12.25); px = dx / k; py = dy / k; } return [KC20[0] + px, KC20[1] + py]; }
+function unR22(R, A, S) { if (R < 1e-9) return 0; let lo = R / (1 + A), hi = R, r = R / (1 + A * Math.exp(-R * R / (S * (1 + A) * (1 + A)))); for (let n = 0; n < 30; n++) { const e = A * Math.exp(-r * r / S), f = r * (1 + e) - R; if (Math.abs(f) < 1e-8) break; if (f > 0) hi = r; else lo = r; const d = 1 + e * (1 - 2 * r * r / S); let nr = r - f / d; if (!(nr > lo && nr < hi)) nr = (lo + hi) / 2; r = nr; } return r; }
+function toLL20(lx, lz) { const wl = lx / KX20 + LON0_20, wt = -lz / KZ20, dx = wl - KC20[0], dy = wt - KC20[1], R = Math.hypot(dx, dy); if (R > 37) return [wl, wt]; const r1 = unR22(R, KW22, 100), r0 = r1 > 15 ? r1 : unR22(r1, 2, 12.25), q = R > 1e-9 ? r0 / R : 0; return [KC20[0] + dx * q, KC20[1] + dy * q]; }
 function ang19(lx, lz) { let a = Math.atan2(lx, -lz) / D2R19; return a < 0 ? a + 360 : a; }
 const inArc19 = (a, a0, a1) => a0 <= a1 ? a >= a0 && a < a1 : a >= a0 || a < a1;
 const smooth19 = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
@@ -17138,7 +17140,7 @@ const CITY20 = {
 };
 (function roads20() {
   const C = CITY20, jp = (lo, la) => (lo > 129.5 && lo < 146 && la > 30 && la < 46 && !(lo < 131.5 && la > 34)) ? (la > 41.4 ? 2.0 : 2.6) : 0, P = k => { const [lo, la] = C[k]; return LL20(lo + jp(lo, la), la); };
-  const add = (name, keys, w) => { const pts = []; keys.forEach((k, i) => { const p = P(k); if (i) { const q = pts[pts.length - 1], L = Math.hypot(p[0] - q[0], p[1] - q[1]), n = Math.max(1, Math.round(L / 220)); for (let s = 1; s < n; s++) { const t = s / n, nx = -(p[1] - q[1]) / L, nz = (p[0] - q[0]) / L, wig = Math.sin(t * Math.PI) * Math.sin(L * 0.01 + i) * Math.min(60, L * 0.05); pts.push([q[0] + (p[0] - q[0]) * t + nx * wig, q[1] + (p[1] - q[1]) * t + nz * wig]); } } pts.push(p); }); ROADS19.push({ pts, w: w || 15, name }); };
+  const add = (name, keys, w) => { const pts = []; keys.forEach((k, i) => { const p = P(k); if (i) { const q = pts[pts.length - 1], L = Math.hypot(p[0] - q[0], p[1] - q[1]), n = Math.max(1, Math.round(L / 220)); for (let s = 1; s < n; s++) { const t = s / n, nx = -(p[1] - q[1]) / L, nz = (p[0] - q[0]) / L, wig = Math.sin(t * Math.PI) * Math.sin(L * 0.01 + i) * Math.min(60, L * 0.05); pts.push([q[0] + (p[0] - q[0]) * t + nx * wig, q[1] + (p[1] - q[1]) * t + nz * wig]); } } pts.push(p); }); ROADS19.push({ pts, w: (w || 15) * 1.6, name }); };   // v22: roads 1.6× wider
   add('유라시아 대륙 고속도로', ['lisbon', 'madrid', 'versailles', 'paris', 'parisE', 'munich', 'vienna', 'istanbul', 'ankara', 'tehran', 'delhi', 'agra', 'kolkata', 'yangon', 'bangkok', 'angkor', 'hanoi', 'guangzhou', 'shanghai', 'beijing', 'shenyang', 'seoul', 'busan']);
   add('노이슈반슈타인 가는 길', ['munich', 'neusch'], 12);
   add('영국 해협 대교', ['paris', 'calais', 'dover', 'london', 'scotland']); add('북유럽 길', ['paris', 'amsterdam', 'berlin', 'moscow']);
@@ -17162,7 +17164,7 @@ const CITY20 = {
   add('카리브해 대교', ['miami', 'havana', 'kingston', 'panama'], 14); add('갈라파고스 대교', ['bogota', 'quito', 'galapagos', 'lima'], 13);
   add('에게해 대교', ['athens', 'santorini', 'cairo'], 13); add('푸껫 길', ['bangkok', 'phuket', 'kl'], 13); add('동남아 연결 길', ['davao', 'surabaya'], 13);
   // around the station in Seoul
-  const st = LL20(127.0, 37.57); ROADS19.push({ pts: [st, [st[0], st[1] + 40]], w: 14, name: '역 앞길' });
+  const st = LL20(127.0, 37.57); ROADS19.push({ pts: [st, [st[0], st[1] + 40]], w: 22, name: '역 앞길' });
 })();
 // smooth each road with a Catmull-Rom curve, sample every 6 m, then give it gentle heights
 (function roadPath19() {
@@ -20318,9 +20320,12 @@ function tsunami21(force) {
   if (TS21.on || !player) return; const p = player.position, lx = p.x - TRV.x, lz = p.z - TRV.z;
   let best = null; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; for (let r = 20; r < 600; r += 20) if (sdf20(lx + Math.sin(a) * r, lz + Math.cos(a) * r) < -40) { if (!best || r < best[1]) best = [a, r]; break; } }
   if (!best && !force) return; const a = best ? best[0] : 0, dx = Math.sin(a), dz = Math.cos(a);
-  const M = seaMats21(), g = new THREE.Group(), wall = new THREE.Mesh(new THREE.CylinderGeometry(260, 260, 1, 48, 1, true, -0.9, 1.8), M.wave); wall.scale.y = 1; g.add(wall);
-  const W = new THREE.Mesh(new THREE.PlaneGeometry(520, 26, 40, 6), M.wave), pos = W.geometry.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), u = (y + 13) / 26; pos.setZ(i, -u * u * 9 + Math.sin(pos.getX(i) * 0.05) * 1.2); } pos.needsUpdate = true; W.geometry.computeVertexNormals(); W.position.y = 11; g.remove(wall); g.add(W);
-  const F = new THREE.Mesh(new THREE.BoxGeometry(520, 1.6, 3), M.foam); F.position.set(0, 24, -8.6); g.add(F);
+  const M = seaMats21(), g = new THREE.Group();
+  const W = new THREE.PlaneGeometry(640, 34, 64, 14), pos = W.attributes.position, col = [];
+  for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), u = (y + 17) / 34; pos.setZ(i, Math.pow(u, 2.2) * 14 + (u > 0.8 ? (u - 0.8) * 30 : 0)); const c = new THREE.Color(0x0b3a5c).lerp(new THREE.Color(0x2aa8c8), Math.min(1, u * 1.3)).lerp(new THREE.Color(0xffffff), Math.max(0, (u - 0.82) * 5)); col.push(c.r, c.g, c.b); }
+  W.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); W.computeVertexNormals(); W.userData.z0 = Float32Array.from(pos.array);
+  const wm = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.94, side: THREE.DoubleSide, shininess: 90, specular: 0x99ccee }), Wm = new THREE.Mesh(W, wm); Wm.position.y = 15; g.add(Wm); g.userData.W = W;
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(640, 60), new THREE.MeshLambertMaterial({ color: 0x0f4a70, side: THREE.DoubleSide })); back.rotation.x = -Math.PI / 2 + 0.25; back.position.set(0, 10, -30); g.add(back);
   g.rotation.y = Math.atan2(dx, dz) + Math.PI; TG19.add(g);
   TS21.on = { g, dx, dz, d: Math.min(320, (best ? best[1] : 200) + 140), warn: 9, hit: false, ox: p.x, oz: p.z, y0: state.y };
   toast('🚨 쓰나미 경보! 큰 파도가 와요! 높은 곳으로 피하거나 드래곤을 타고 하늘로 올라가요!'); for (let i = 0; i < 6; i++) setTimeout(() => beep([880, 660], 0.25, 'square'), i * 1300);
@@ -20331,14 +20336,14 @@ function tsFrame21(dt, now) {
   if (!TS21.on) { if (!TS21.next) TS21.next = now + (12 + Math.random() * 12) * 60000; if (now > TS21.next && state.playing && state.loc === 'travel' && !uiBusy()) { TS21.next = now + (14 + Math.random() * 14) * 60000; const s = sdf20(p.x - TRV.x, p.z - TRV.z); if (s > 0 && s < 260 && !(typeof roomAt19 === 'function' && roomAt19(p.x - TRV.x, p.z - TRV.z, state.y))) tsunami21(); } return; }
   const T = TS21.on; if (state.loc !== 'travel') { TG19.remove(T.g); TS21.on = null; const el = document.getElementById('v21Tsu'); if (el) el.hidden = true; return; }
   if (T.warn > 0) T.warn -= dt; else T.d -= 26 * dt;
-  T.g.position.set(T.ox + T.dx * T.d, 0, T.oz + T.dz * T.d); const s = T.d < 0 ? Math.max(0, 1 + T.d / 140) : 1; T.g.scale.set(1, Math.max(0.05, s), 1);
-  if (T.warn <= 0 && Math.random() < dt * 8) spray(T.g.position.x + (Math.random() - 0.5) * 60, 22 * s, T.g.position.z + (Math.random() - 0.5) * 60, 6, 6, 3);
+  T.g.position.set(T.ox + T.dx * T.d, 0, T.oz + T.dz * T.d); { const W = T.g.userData.W, P = W.attributes.position, z0 = W.userData.z0, tt = now / 400; for (let i = 0; i < P.count; i++) { const x = z0[i * 3], y = z0[i * 3 + 1]; P.setZ(i, z0[i * 3 + 2] + Math.sin(x * 0.04 + tt) * 1.5 * ((y + 17) / 34) + Math.sin(x * 0.11 - tt * 1.7) * 0.8); } P.needsUpdate = true; } if (T.warn <= 0 && (!T.roar || now > T.roar)) { T.roar = now + 900; sfxNoise && sfxNoise(1.0, 250, 'lowpass', 0.35); camShake(0.15); } const s = T.d < 0 ? Math.max(0, 1 + T.d / 140) : 1; T.g.scale.set(1, Math.max(0.05, s), 1);
+  if (T.warn <= 0) for (let k = 0; k < 3; k++) if (Math.random() < dt * 12) { const o = (Math.random() - 0.5) * 500, rx = -T.dz, rz = T.dx; spray(T.g.position.x + rx * o - T.dx * 8, 30 * s, T.g.position.z + rz * o - T.dz * 8, 10, 8, 4); }
   // has the wave reached me?
   const mine = (p.x - T.ox) * T.dx + (p.z - T.oz) * T.dz; if (!T.hit && T.warn <= 0 && T.d <= mine) {
     T.hit = true; camShake(1); sfxNoise && sfxNoise(1.6, 400, 'lowpass', 0.5);
     const safe = V11.ride || state.y > 9 || (typeof CRU21 !== 'undefined' && CRU21.on);
     if (safe) { toast('👏 휴~ 높은 곳에 있어서 쓰나미를 피했어요! 똑똑해요! (+1만원)'); earn(10000); }
-    else { screenFlash('rgba(40,120,200,1)', 0.85, 900); if (V19.drv) { V19.drv.v = 0; } for (let k = 30; k > 0; k -= 3) { const nx = p.x - T.dx * k, nz = p.z - T.dz * k; if (walkable(nx, nz) || V19.drv) { if (V19.drv) { if (carCan19(nx, nz)) { p.x = nx; p.z = nz; state.y = carGround19(nx, nz); break; } } else { p.x = nx; p.z = nz; state.y = hT19(nx, nz); break; } } } toast('🌊 으악! 쓰나미에 휩쓸려 떠내려갔어요! 다음엔 높은 곳으로 피해요'); }
+    else { screenFlash('rgba(40,120,200,1)', 0.85, 900); let tx = p.x, tz = p.z; for (let k = 220; k > 40; k -= 20) { const nx = p.x - T.dx * k, nz = p.z - T.dz * k; if (sdf20(nx - TRV.x, nz - TRV.z) > 6) { tx = nx; tz = nz; break; } } fling22(tx, tz, 38 + Math.random() * 20, 3800, '🌊 부우웅~ 쓰나미에 휩쓸려 멀리 날아갔어요! 쿵! 다음엔 높은 곳으로 피해요'); toast('🌊 으아아아~!! 파도가 나를 하늘로 던졌어요!'); }
   }
   if (T.d < -150) { TG19.remove(T.g); TS21.on = null; const el = document.getElementById('v21Tsu'); if (el) el.hidden = true; toast('🌤️ 쓰나미가 지나갔어요'); }
 }
@@ -20915,6 +20920,884 @@ function trzOpen21(Z) {
 travelFrame19 = (_f => function (dt, T, now) { _f(dt, T, now); try { trzFrame21(dt, now); } catch (e) { if (TR19.err++ < 6) console.error('v21 treasure', e); } })(travelFrame19);
 placeAction = (_pa => function () { if (state.loc === 'travel' && !V19.drv) { const Z = trzNear21(); if (Z) return { t: '💎 반짝이는 보물 열기!', f: () => trzOpen21(Z) }; } return _pa(); })(placeAction);
 
+// ======================= v22 ① 불편한 점 고치기: 드래곤 착륙·주차장·운전 도우미·동물 더 많이·쓰나미 날아가기 =======================
+// 드래곤: 여행섬에서는 땅 높이(hT19)를 기준으로 날아요. 예전엔 바다 높이(0)를 기준으로 해서 내려올 때 땅속으로 들어갔어요.
+gY = (_g => function (x, z) { if (state.loc === 'travel' && typeof hT19 === 'function') return Math.max(hT19(x, z), 0); return _g(x, z); })(gY);
+// the station parking lot: make the ground flat under it (it used to float on a slope)
+let PKH22 = null;
+(function movePark22() {   // pick a flat place near the station, away from roads, for the parking lot
+  const sx = TST19.x - TRV.x, sz = TST19.z - TRV.z; let best = null;
+  for (let r = 34; r <= 150; r += 8) for (let k = 0; k < 20; k++) { const a = k / 20 * 6.28, cx = sx + Math.sin(a) * r, cz = sz + Math.cos(a) * r; if (sdf20(cx, cz) < 30) continue; const h0 = baseH19(cx, cz); let bad = 0, ok = true;
+    for (const [u, v] of [[-26, -16], [26, -16], [-26, 16], [26, 16], [0, 0], [-26, 0], [26, 0], [0, -16], [0, 16]]) { const x = cx + u, z = cz + v, rd = roadAt19(x, z); if (rd && rd.q < rd.Rd.w / 2 + 4) { ok = false; break; } bad = Math.max(bad, Math.abs(baseH19(x, z) - h0)); }
+    if (ok && Math.hypot(cx - sx, cz - sz) > 30 && (!best || bad + r * 0.01 < best[2])) best = [cx, cz, bad + r * 0.01]; }
+  if (best) { TPARK19.x = best[0] + TRV.x + 4; TPARK19.z = best[1] + TRV.z; }
+})();
+strH19 = (_s => function (lx, lz, h) {
+  const px = TPARK19.x - TRV.x - 4, pz = TPARK19.z - TRV.z, dx = Math.abs(lx - px) - 28, dz = Math.abs(lz - pz) - 18;
+  if (dx < 10 && dz < 10) { if (PKH22 === null) PKH22 = Math.max(0.8, baseH19(px, pz)); const k = 1 - smooth19(Math.max(dx, dz, 0) / 10); const base = _s(lx, lz, h); return base + (PKH22 - (h + base)) * k; }
+  return _s(lx, lz, h);
+})(strH19);
+// ---------- 🚗 driving helper: if the car hits the road edge it slides along the road instead of bouncing back ----------
+const DA22 = { t: 0 };
+drivePhysics19 = (_d => function (dt) {
+  const D = V19.drv; if (!D || state.loc !== 'travel' || (typeof AP21 !== 'undefined' && AP21.on)) return _d(dt);
+  const x0 = player.position.x, z0 = player.position.z, v0 = D.v, r = _d(dt); if (!V19.drv) return r;
+  const moved = Math.hypot(player.position.x - x0, player.position.z - z0);
+  if (Math.abs(v0) > 1.5 && (D.v * v0 < 0 || moved < Math.abs(v0) * dt * 0.2)) {
+    // find the road near the car and drive along it
+    const cx = x0 + Math.cos(D.yaw) * 0.45 * CAR_S19 - TRV.x, cz = z0 - Math.sin(D.yaw) * 0.45 * CAR_S19 - TRV.z, R = apNear21(cx, cz, 2);
+    if (R && R.d < ROADS19[R.ri].w / 2 + 14) {
+      const P = ROADS19[R.ri].path, a = P[Math.max(0, R.i - 1)], b = P[Math.min(P.length - 1, R.i + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const L = Math.hypot(tx, tz) || 1; tx /= L; tz /= L;
+      const fx = Math.sin(D.yaw), fz = Math.cos(D.yaw), sg = (fx * tx + fz * tz) * Math.sign(v0) >= 0 ? 1 : -1; tx *= sg; tz *= sg;
+      const sp = Math.max(4, Math.abs(v0) * 0.75), q = P[R.i], ox = q[0] - cx, oz = q[1] - cz, pull = Math.min(1, dt * 2.5);
+      const ncx = cx + tx * sp * dt + ox * pull, ncz = cz + tz * sp * dt + oz * pull, ny = Math.atan2(tx, tz) + (v0 < 0 ? Math.PI : 0);
+      let d = ny - D.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); D.yaw += d * Math.min(1, dt * 8);
+      player.position.x = ncx + TRV.x - Math.cos(D.yaw) * 0.45 * CAR_S19; player.position.z = ncz + TRV.z + Math.sin(D.yaw) * 0.45 * CAR_S19; state.yaw = D.yaw; D.v = Math.sign(v0) * sp; V20U.t = 0;
+      if (!DA22.t || performance.now() - DA22.t > 8000) { DA22.t = performance.now(); toast('🛞 운전 도우미가 핸들을 살짝 돌려 줬어요'); }
+    }
+  }
+  return r;
+})(drivePhysics19);
+// a little more room at the road edge before the car is stopped
+travelCarOk19 = (_c => function (x, z) { if (_c(x, z)) return true; const lx = x - TRV.x, lz = z - TRV.z, r = roadAt19(lx, lz); return !!(r && r.q < r.Rd.w / 2 + 2.5 && !colHit19(x, z, state.y)); })(travelCarOk19);
+// ---------- 🦁 more animals, and many more groups right next to the roads in Africa, the Amazon, Asia, Australia ----------
+const REGSHOW22 = [
+  [[-18, 52, -35, 15], ['lion', 'zebra', 'giraffe', 'elephant', 'gnu', 'rhino', 'hippo', 'cheetah', 'hyena', 'ostrich', 'meerkat', 'gorilla', 'vulture', 'chameleon']],
+  [[-18, 40, 15, 33], ['camel', 'fennec', 'scorpion', 'dunglizard', 'camel', 'ostrich']],
+  [[-82, -34, -22, 10], ['jaguar', 'capybara', 'macaw', 'toucan', 'sloth', 'spidermonkey', 'anaconda', 'caiman', 'tapir', 'dartfrog', 'iguana']],
+  [[95, 125, -11, 20], ['komodo', 'proboscis', 'saltcroc', 'snubmonkey', 'pheasant']],
+  [[112, 155, -40, -12], ['kangaroo', 'koala', 'emu', 'wombat', 'kangaroo']],
+  [[100, 122, 20, 40], ['panda', 'redpanda', 'pheasant', 'panda']],
+  [[-125, -65, 25, 50], ['horse', 'deer', 'wolf', 'rattle', 'eagle', 'fox']],
+  [[-10, 40, 40, 60], ['deer', 'fox', 'rabbit', 'horse', 'hedgehog', 'wolf']],
+];
+layoutLife19 = (_l => function () {
+  _l(); if (LF19.v22) return; LF19.v22 = 1; const t0 = performance.now(), R = rng(2222); let n = 0;
+  LF19.groups.forEach(G => { if (!G.show21 && !G.sea && !G.lake && G.ri === undefined) G.n = Math.min(14, Math.round(G.n * 2)); });
+  ROADS19.forEach(Rd => {
+    const P = Rd.path; for (let i = 20; i < P.length - 20; i += 45) {   // every ~270 m along each road
+      const [lo, la] = toLL20(P[i][0], P[i][1]), reg = REGSHOW22.find(([b]) => lo > b[0] && lo < b[1] && la > b[2] && la < b[3]); if (!reg || Rd.wet[i]) continue;
+      const id = reg[1][(R() * reg[1].length) | 0], S0 = SP19[id]; if (!S0 || S0.fly || S0.arch === 'fish') continue;
+      const a = P[i - 2], b = P[i + 2], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1, side = R() < 0.5 ? 1 : -1, off = Rd.w / 2 + 16 + R() * 14, x = P[i][0] - dz / L * side * off, z = P[i][1] + dx / L * side * off;
+      if (sdf20(x, z) < 12 || hL19(x, z) < 0.5) continue; const rr = roadAt19(x, z); if (rr && rr.q < rr.Rd.w / 2 + 6) continue;
+      const small = (S0.L || 1) < 0.5 || S0.arch === 'frog' || S0.arch === 'snake' && S0.L < 5, S = Object.assign({}, S0, { act: 'all', r: Math.min(S0.r || 40, 14), s: (S0.s || 1) * (small ? 1.8 : 1.25) });
+      const G = { S, x, z, n: small ? 4 : Math.max(3, Math.min(10, (S0.cnt || 4) + 2)), ph: R() * 1000, list: null, act: false, show21: 1, hib: false }; LF19.groups.push(G); SH21.groups.push(G); n++;
+    }
+  });
+  console.log('T: v22 roadside animals', n, Math.round(performance.now() - t0) + 'ms');
+})(layoutLife19);
+// ---------- 🌊 flying through the air (tsunami, giants) ----------
+const FL22 = { on: null };
+function fling22(tx, tz, h, dur, msg) {
+  if (V19.drv) endDrive19(true); if (V11.ride) endPetRide(true); if (typeof CRU21 !== 'undefined' && CRU21.on) return;
+  FL22.on = { fx: player.position.x, fz: player.position.z, fy: state.y, tx, tz, h, dur, t0: performance.now(), msg }; whooshUp && whooshUp();
+}
+physicsY = (_py => function (dt) {
+  const F = FL22.on; if (!F) return _py(dt);
+  const u = Math.min(1, (performance.now() - F.t0) / F.dur), x = F.fx + (F.tx - F.fx) * u, z = F.fz + (F.tz - F.fz) * u, g = Math.max(hT19(x, z), 0);
+  player.position.x = x; player.position.z = z; state.y = F.fy + (g - F.fy) * u + Math.sin(u * Math.PI) * F.h; state.vy = 0; state.ground = state.y;
+  player.rotation.order = 'YXZ'; player.rotation.x = u * Math.PI * 6; if (Math.random() < 0.7) spark(x, state.y + 1, z, (Math.random() - 0.5) * 2, -2, (Math.random() - 0.5) * 2, [0xbbdefb, 0xffffff, 0xfff176][(Math.random() * 3) | 0], 0.8, true);
+  if (u >= 1) { FL22.on = null; player.rotation.x = 0; state.y = g; camShake(1); spray(x, g + 0.3, z, 22, 7, 2.5); sfxBoom && sfxBoom(); toast(F.msg || '쿵! 무사히 떨어졌어요~'); sendPresence(true); }
+})(physicsY);
+v9Physics = (_v => function (dt) { if (FL22.on) return true; return _v(dt); })(v9Physics);
+
+// ======================= v22 ② 진짜 밤하늘: 실제 별자리·달의 모양·행성(크게)·은하수·별똥별·핼리 혜성 =======================
+// 별은 진짜 좌표(적경·적위)로 놓고, 내가 있는 곳의 위도와 오늘 날짜·게임 시각으로 하늘을 돌려요. 그래서 실제 밤하늘과 같은 별자리가 떠요.
+// [이름, 별들 [적경(시), 적위(도), 밝기 등급], 선 [i,j]...]
+const CON22 = [
+  ['오리온자리', [[5.92, 7.41, 0.5], [5.24, -8.2, 0.1], [5.42, 6.35, 1.6], [5.8, -9.67, 2.1], [5.68, -1.94, 1.7], [5.6, -1.2, 1.7], [5.53, -0.3, 2.2], [5.59, 9.93, 3.4]], [[0, 2], [0, 4], [2, 6], [6, 5], [5, 4], [4, 3], [6, 1], [1, 3], [0, 7], [2, 7]]],
+  ['큰곰자리 (북두칠성)', [[11.06, 61.75, 1.8], [11.03, 56.38, 2.4], [11.9, 53.69, 2.4], [12.26, 57.03, 3.3], [12.9, 55.96, 1.8], [13.4, 54.93, 2.2], [13.79, 49.31, 1.9]], [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]]],
+  ['작은곰자리 (북극성)', [[2.53, 89.26, 2.0], [17.54, 86.59, 4.4], [16.77, 82.04, 4.2], [15.73, 77.79, 4.3], [14.85, 74.16, 2.1], [15.35, 71.83, 3.0], [16.29, 75.76, 5.0]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]]],
+  ['카시오페이아자리', [[0.15, 59.15, 2.3], [0.68, 56.54, 2.2], [0.95, 60.72, 2.5], [1.43, 60.24, 2.7], [1.91, 63.67, 3.4]], [[0, 1], [1, 2], [2, 3], [3, 4]]],
+  ['백조자리', [[20.69, 45.28, 1.3], [20.37, 40.26, 2.2], [20.77, 33.97, 2.5], [19.75, 45.13, 2.9], [19.51, 27.96, 3.1]], [[0, 1], [1, 4], [3, 1], [1, 2]]],
+  ['거문고자리 (직녀성)', [[18.62, 38.78, 0.0], [18.75, 37.6, 4.3], [18.83, 33.36, 3.5], [18.98, 32.69, 3.3], [18.91, 36.9, 4.3]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1]]],
+  ['독수리자리 (견우성)', [[19.85, 8.87, 0.8], [19.77, 10.61, 2.7], [19.92, 6.41, 3.7], [19.1, 13.86, 3.0], [20.19, -0.82, 3.2]], [[1, 0], [0, 2], [1, 3], [2, 4]]],
+  ['전갈자리', [[16.49, -26.43, 1.0], [16.01, -22.62, 2.3], [16.09, -19.81, 2.6], [15.98, -26.11, 2.9], [16.6, -28.22, 2.8], [16.84, -34.29, 2.3], [16.86, -38.05, 3.0], [16.91, -42.36, 3.6], [17.2, -43.24, 3.3], [17.62, -43.0, 1.9], [17.79, -40.13, 3.0], [17.71, -39.03, 2.4], [17.56, -37.1, 1.6]], [[2, 1], [1, 0], [1, 3], [0, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12]]],
+  ['사자자리', [[10.14, 11.97, 1.4], [10.12, 16.76, 3.5], [10.33, 19.84, 2.0], [10.28, 23.42, 3.4], [9.88, 26.01, 3.9], [9.76, 23.77, 3.0], [11.24, 20.52, 2.6], [11.82, 14.57, 2.1], [11.24, 15.43, 3.3]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [6, 7], [7, 8], [8, 0], [6, 8]]],
+  ['남십자자리', [[12.44, -63.1, 0.8], [12.8, -59.69, 1.3], [12.52, -57.11, 1.6], [12.25, -58.75, 2.8], [14.66, -60.83, -0.3], [14.06, -60.37, 0.6]], [[0, 2], [1, 3]]],
+  ['쌍둥이자리', [[7.58, 31.89, 1.6], [7.76, 28.03, 1.1], [6.63, 16.4, 1.9], [6.73, 25.13, 3.0], [6.38, 22.51, 2.9], [7.34, 21.98, 3.5]], [[0, 3], [3, 4], [1, 5], [5, 2], [0, 1]]],
+  ['황소자리', [[4.6, 16.51, 0.9], [5.44, 28.61, 1.7], [5.63, 21.14, 3.0], [4.33, 15.63, 3.6], [4.38, 17.54, 3.8], [4.48, 19.18, 3.5], [3.79, 24.11, 1.6]], [[3, 0], [0, 2], [3, 4], [4, 5], [5, 1]]],
+  ['큰개자리 (시리우스)', [[6.75, -16.72, -1.5], [6.38, -17.96, 2.0], [6.98, -28.97, 1.5], [7.14, -26.39, 1.8], [7.4, -29.3, 2.4]], [[0, 1], [0, 3], [3, 2], [3, 4]]],
+  ['페가수스자리', [[23.08, 15.21, 2.5], [23.06, 28.08, 2.4], [0.22, 15.18, 2.8], [0.14, 29.09, 2.1]], [[0, 1], [1, 3], [3, 2], [2, 0]]],
+  ['', [[7.66, 5.22, 0.4], [14.26, 19.18, -0.05], [13.42, -11.16, 1.0], [5.28, 46.0, 0.1], [22.96, -29.62, 1.2], [1.63, -57.24, 0.5], [6.4, -52.7, -0.7], [2.12, 23.46, 2.0], [3.41, 49.86, 1.8], [10.33, -59.27, 2.2]], []],
+];
+const STAR22 = { g: null, R: 560, items: [], comet: null, cometDay: -1, moonPh: -1 };
+const deg22 = Math.PI / 180;
+function eqVec22(raH, decD, out) { const a = raH * 15 * deg22, d = decD * deg22; return (out || new THREE.Vector3()).set(Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)); }
+function txtSprite22(t, col, w) { const c = document.createElement('canvas'); c.width = 512; c.height = 96; const g = c.getContext('2d'); g.font = 'bold 44px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 10; g.fillStyle = col || '#cfe3ff'; g.fillText(t, 256, 50); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false })); s.scale.set(w || 60, (w || 60) * 96 / 512, 1); s.renderOrder = -990; return s; }
+function planetTex22(k) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), R = k === 'saturn' ? 30 : 40;
+  const glow = g.createRadialGradient(64, 64, R * 0.8, 64, 64, 64); glow.addColorStop(0, 'rgba(255,255,255,.35)'); glow.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = glow; g.fillRect(0, 0, 128, 128);
+  const col = { mercury: ['#b8b0a8', '#8a827a'], venus: ['#fff3c4', '#e8c86a'], mars: ['#ff7a4a', '#b8401e'], jupiter: ['#f1d9b0', '#c08850'], saturn: ['#f4e2a8', '#c9a45a'] }[k];
+  if (k === 'saturn') { g.strokeStyle = 'rgba(230,210,160,.9)'; g.lineWidth = 7; g.beginPath(); g.ellipse(64, 64, 58, 15, -0.35, 0, Math.PI * 2); g.stroke(); }
+  const b = g.createRadialGradient(54, 54, 4, 64, 64, R); b.addColorStop(0, col[0]); b.addColorStop(1, col[1]); g.fillStyle = b; g.beginPath(); g.arc(64, 64, R, 0, 7); g.fill();
+  if (k === 'jupiter') { g.save(); g.beginPath(); g.arc(64, 64, R, 0, 7); g.clip(); [[-22, '#b9743c'], [-8, '#e8c9a0'], [6, '#a86a38'], [20, '#d6a878']].forEach(([y, c]) => { g.fillStyle = c; g.fillRect(0, 64 + y, 128, 6); }); g.fillStyle = '#c0503a'; g.beginPath(); g.ellipse(78, 80, 7, 4, 0, 0, 7); g.fill(); g.restore(); }
+  if (k === 'mars') { g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(64, 28, 12, 5, 0, 0, 7); g.fill(); }
+  if (k === 'saturn') { g.strokeStyle = 'rgba(240,220,170,.95)'; g.lineWidth = 6; g.beginPath(); g.ellipse(64, 64, 58, 15, -0.35, Math.PI * 0.05, Math.PI * 0.95); g.stroke(); }
+  return new THREE.CanvasTexture(c);
+}
+// planet positions from simple orbit numbers (J2000 + change per century): a, e, i, L, long.peri, long.node
+const ORB22 = { mercury: [0.38710, 0.20563, 7.005, 252.251, 77.457, 48.331, 149472.675], venus: [0.72333, 0.00677, 3.395, 181.98, 131.564, 76.68, 58517.816], earth: [1.00000, 0.01671, 0, 100.464, 102.937, 0, 35999.372], mars: [1.52368, 0.09340, 1.850, -4.553, -23.944, 49.558, 19140.30], jupiter: [5.20260, 0.04849, 1.303, 34.396, 14.728, 100.474, 3034.746], saturn: [9.55491, 0.05551, 2.489, 49.954, 92.599, 113.663, 1222.494] };
+function helio22(k, T) { const [a, e, inc, L0, wp, Om, nL] = ORB22[k], L = (L0 + nL * T) * deg22, w = wp * deg22, O = Om * deg22, i = inc * deg22; let M = L - w; M = Math.atan2(Math.sin(M), Math.cos(M)); let E = M; for (let k2 = 0; k2 < 6; k2++) E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); const xv = a * (Math.cos(E) - e), yv = a * Math.sqrt(1 - e * e) * Math.sin(E), v = Math.atan2(yv, xv), r = Math.hypot(xv, yv), u = v + w - O; return [r * (Math.cos(O) * Math.cos(u) - Math.sin(O) * Math.sin(u) * Math.cos(i)), r * (Math.sin(O) * Math.cos(u) + Math.cos(O) * Math.sin(u) * Math.cos(i)), r * Math.sin(u) * Math.sin(i)]; }
+function eclToEq22(x, y, z) { const ob = 23.439 * deg22; return new THREE.Vector3(x, y * Math.cos(ob) - z * Math.sin(ob), y * Math.sin(ob) + z * Math.cos(ob)).normalize(); }
+function buildSky22() {
+  const g = new THREE.Group(); g.matrixAutoUpdate = false; scene.add(g); STAR22.g = g; const R = STAR22.R, v = new THREE.Vector3();
+  // stars of the constellations + a few bright stars + many faint ones + the Milky Way
+  const pos = [], col = [], sz = [], ph = [], rnd = rng(2207), tints = [0xffffff, 0xcfe3ff, 0xfff0c8, 0xbfe8ff, 0xffe0c8];
+  const add = (p, mag, c) => { pos.push(p.x * R, p.y * R, p.z * R); const cc = new THREE.Color(c); col.push(cc.r, cc.g, cc.b); sz.push(Math.max(1.2, 9 - mag * 2.1)); ph.push(rnd() * 6.28); };
+  const lines = [];
+  CON22.forEach(([name, S, L]) => { S.forEach(([ra, de, m]) => add(eqVec22(ra, de, v), m, m < 0.6 ? 0xfff4e0 : tints[(rnd() * 5) | 0])); L.forEach(([i, j]) => { const a = eqVec22(S[i][0], S[i][1]).multiplyScalar(R * 0.995), b = eqVec22(S[j][0], S[j][1]).multiplyScalar(R * 0.995); lines.push(a.x, a.y, a.z, b.x, b.y, b.z); });
+    if (name) { const c = new THREE.Vector3(); S.forEach(([ra, de]) => c.add(eqVec22(ra, de))); c.normalize(); const s = txtSprite22(`✦ ${name}`, '#9fc4ff', 150); s.position.copy(c.multiplyScalar(R * 0.98)); s.position.addScaledVector(new THREE.Vector3(0, 0, 1), -6); g.add(s); STAR22.items.push({ o: s, k: 'label' }); } });
+  for (let i = 0; i < 1800; i++) { const z = rnd() * 2 - 1, a = rnd() * 6.28, r = Math.sqrt(1 - z * z); add(v.set(Math.cos(a) * r, Math.sin(a) * r, z), 4.2 + rnd() * 1.4, tints[(rnd() * 5) | 0]); }
+  // Milky Way: lots of faint dots around the galaxy's plane, thicker toward the centre (in Sagittarius)
+  const GC = eqVec22(17.76, -28.94), NGP = eqVec22(12.86, 27.13), Y = new THREE.Vector3().crossVectors(NGP, GC).normalize(); const mw = [], mwc = [];
+  for (let i = 0; i < 9000; i++) { let l = (rnd() * 2 - 1) * Math.PI; if (rnd() < 0.45) l *= 0.35; const spread = (0.05 + 0.13 * Math.max(0, Math.cos(l))) * (rnd() + rnd() + rnd() - 1.5) * 1.6, b = spread; const p = new THREE.Vector3().addScaledVector(GC, Math.cos(b) * Math.cos(l)).addScaledVector(Y, Math.cos(b) * Math.sin(l)).addScaledVector(NGP, Math.sin(b)).normalize().multiplyScalar(R * 1.01); mw.push(p.x, p.y, p.z); const w = 0.55 + rnd() * 0.45; mwc.push(0.75 * w, 0.82 * w, 1.0 * w); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); sg.setAttribute('sz', new THREE.Float32BufferAttribute(sz, 1)); sg.setAttribute('ph', new THREE.Float32BufferAttribute(ph, 1));
+  const tm = { value: 0 }, op = { value: 1 }, pr = { value: Math.min(2, window.devicePixelRatio || 1) }; STAR22.u = { tm, op };
+  const sm = new THREE.ShaderMaterial({ uniforms: { time: tm, op, pr }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, fog: false,
+    vertexShader: `attribute float ph; attribute float sz; uniform float time, pr; varying vec3 vC; varying float vT; void main(){ vC = color; vT = 0.65 + 0.35 * sin(time * (1.5 + fract(ph) * 2.5) + ph * 7.0); gl_PointSize = sz * pr * (0.75 + 0.35 * vT); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float op; varying vec3 vC; varying float vT; void main(){ vec2 q = gl_PointCoord - 0.5; float d = length(q); float a = smoothstep(0.5, 0.0, d); float x = max(0.0, 1.0 - abs(q.x) * 16.0) * smoothstep(0.5, 0.0, abs(q.y)) + max(0.0, 1.0 - abs(q.y) * 16.0) * smoothstep(0.5, 0.0, abs(q.x)); gl_FragColor = vec4(vC * (a * a + x * 0.5) * vT * op, 1.0); }` });
+  const st = new THREE.Points(sg, sm); st.frustumCulled = false; st.renderOrder = -995; g.add(st);
+  const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(mw, 3)); mg.setAttribute('color', new THREE.Float32BufferAttribute(mwc, 3));
+  const mwm = new THREE.PointsMaterial({ size: 3.2, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); const mp = new THREE.Points(mg, mwm); mp.frustumCulled = false; mp.renderOrder = -996; g.add(mp); STAR22.mw = mwm;
+  const mwl = txtSprite22('🌌 은하수', '#d7e4ff', 160); mwl.position.copy(GC.clone().multiplyScalar(R * 0.97)); g.add(mwl); STAR22.items.push({ o: mwl, k: 'label' });
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3)); const lm = new THREE.LineBasicMaterial({ color: 0x7fa8ff, transparent: true, opacity: 0.35, depthWrite: false, fog: false }); const ls = new THREE.LineSegments(lg, lm); ls.frustumCulled = false; ls.renderOrder = -994; g.add(ls); STAR22.lines = lm;
+  // planets (drawn much bigger than real so you can tell them apart) and the moon
+  STAR22.pl = {}; [['mercury', '수성', 30], ['venus', '금성', 42], ['mars', '화성', 40], ['jupiter', '목성', 66], ['saturn', '토성', 80]].forEach(([k, n, s]) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: planetTex22(k), transparent: true, depthWrite: false, fog: false })); sp.scale.set(s, s, 1); sp.renderOrder = -993; g.add(sp); const lb = txtSprite22(`🪐 ${n}`, '#ffe8a8', 110); g.add(lb); STAR22.pl[k] = { sp, lb, s }; STAR22.items.push({ o: sp, k: 'pl' }, { o: lb, k: 'label' }); });
+  const mc = document.createElement('canvas'); mc.width = mc.height = 128; STAR22.moonC = mc; const ms = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(mc), transparent: true, depthWrite: false, fog: false })); ms.scale.set(46, 46, 1); ms.renderOrder = -992; g.add(ms); STAR22.moon = ms; const ml = txtSprite22('🌙 달', '#fff6d6', 90); g.add(ml); STAR22.moonL = ml; STAR22.items.push({ o: ms, k: 'pl' }, { o: ml, k: 'label' });
+  // the old random stars and the old moon are hidden (the real sky replaces them)
+  STAR22.old = scene.children.filter(o => o.isPoints && o.renderOrder === -999);
+  // the old sky dome drew a moon glow at a fixed place: switch it off (our moon has its own glow)
+  scene.traverse(o => { const u = o.material && o.material.uniforms; if (u && u.moonAmt) Object.defineProperty(u.moonAmt, 'value', { get: () => 0, set() {} }); });
+}
+function drawMoon22(age) {
+  const c = STAR22.moonC, g = c.getContext('2d'); g.clearRect(0, 0, 128, 128); const f = age / 29.53, R = 52;
+  const gl = g.createRadialGradient(64, 64, R, 64, 64, 64); gl.addColorStop(0, 'rgba(255,250,220,.4)'); gl.addColorStop(1, 'rgba(255,250,220,0)'); g.fillStyle = gl; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = 'rgba(40,46,70,.55)'; g.beginPath(); g.arc(64, 64, R, 0, 7); g.fill();   // the dark part (earthshine)
+  // the lit part: a half disc + an ellipse (bigger or smaller) = the real phase
+  const waxing = f < 0.5, k = Math.cos(f * Math.PI * 2); g.fillStyle = '#fffbe8'; g.beginPath(); g.arc(64, 64, R, -Math.PI / 2, Math.PI / 2, !waxing); g.ellipse(64, 64, Math.abs(k) * R, R, 0, Math.PI / 2, -Math.PI / 2, (k > 0) === waxing); g.fill();
+  g.fillStyle = 'rgba(150,150,140,.35)'; [[50, 48, 9], [74, 70, 12], [58, 82, 7], [80, 44, 6]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
+  STAR22.moon.material.map.needsUpdate = true;
+}
+function skyUpdate22() {
+  if (!STAR22.g) buildSky22(); const g = STAR22.g, n = nightness(), indoor = state.loc === 'deep' || state.loc === 'belly' || (typeof WD19 !== 'undefined' && WD19.inside) || (typeof CRU21 !== 'undefined' && CRU21.on && CSP21[CRU21.on.idx].room);
+  STAR22.old.forEach(o => o.scale.set(0.0001, 0.0001, 0.0001)); if (typeof moon !== 'undefined') moon.scale.set(0.0001, 0.0001, 1);
+  g.visible = n > 0.02 && !indoor; if (!g.visible) return;
+  const now = Date.now(), p = dayPhase(now), hour = ((12 + (p - 0.33) * 24) % 24 + 24) % 24, real = new Date(), d = (real.getTime() - Date.UTC(2000, 0, 1, 12)) / 864e5, Tc = d / 36525;
+  let lat = 37.5, lon = 127; if (state.loc === 'travel' && player && typeof toLL20 === 'function') { [lon, lat] = toLL20(player.position.x - TRV.x, player.position.z - TRV.z); lat = Math.max(-89, Math.min(89, lat)); }
+  const lst = (100.46 + 0.985647 * Math.floor(d) + 15 * hour) * deg22, f = lat * deg22;
+  const X = new THREE.Vector3(0, Math.cos(f), Math.sin(f)), E = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, Math.sin(f), -Math.cos(f));
+  const M = new THREE.Matrix4().makeBasis(X, E, Z).multiply(new THREE.Matrix4().makeRotationZ(-lst)); M.setPosition(camera.position); g.matrix.copy(M); g.matrixWorldNeedsUpdate = true;
+  STAR22.u.tm.value = performance.now() / 1000 % 10000; STAR22.u.op.value = n; STAR22.lines.opacity = 0.35 * n; STAR22.mw.opacity = 0.32 * n;
+  // planets and moon (once a minute is enough)
+  if (!STAR22.plAt || now > STAR22.plAt) { STAR22.plAt = now + 60000; const e = helio22('earth', Tc);
+    for (const k in STAR22.pl) { const h = helio22(k, Tc), dir = eclToEq22(h[0] - e[0], h[1] - e[1], h[2] - e[2]).multiplyScalar(STAR22.R * 0.97), P = STAR22.pl[k]; P.sp.position.copy(dir); P.lb.position.copy(dir).add(new THREE.Vector3(0, 0, -P.s * 0.6)); }
+    const age = ((d - 5.26) % 29.530588 + 29.530588) % 29.530588 /* days since a known new moon (2000-01-06 18:14 UTC) */, sunL = (280.46 + 0.9856474 * d) * deg22, mL = sunL + age / 29.530588 * Math.PI * 2, md = eclToEq22(Math.cos(mL), Math.sin(mL), 0).multiplyScalar(STAR22.R * 0.95);
+    STAR22.moon.position.copy(md); STAR22.moonL.position.copy(md).add(new THREE.Vector3(0, 0, -30)); const dayN = Math.floor(age * 4); if (dayN !== STAR22.moonPh) { STAR22.moonPh = dayN; drawMoon22(age); } STAR22.age = age; }
+  // hide what is below the horizon (so planets don't shine through the ground)
+  const w = new THREE.Vector3(); for (const it of STAR22.items) { w.copy(it.o.position).applyMatrix4(M).sub(camera.position); it.o.visible = w.y > -8; if (it.k === 'label') it.o.material.opacity = n; }
+  comet22(n, now);
+}
+// ☄️ Halley's comet: once every game night it slowly crosses the sky (in real life it comes every 76 years!)
+function comet22(n, now) {
+  const night = Math.floor(now / DAY_LEN), p = dayPhase(now);
+  if (!STAR22.comet && STAR22.cometDay !== night && n > 0.9 && p > 0.72 && p < 0.92) {
+    STAR22.cometDay = night; const c = document.createElement('canvas'); c.width = 256; c.height = 32; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, 'rgba(120,200,255,0)'); gr.addColorStop(0.7, 'rgba(180,225,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = gr; x.beginPath(); x.moveTo(0, 4); x.lineTo(256, 14); x.lineTo(256, 18); x.lineTo(0, 28); x.fill();
+    const tail = new THREE.Mesh(new THREE.PlaneGeometry(160, 18), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide })); tail.geometry.translate(-80, 0, 0); tail.frustumCulled = false;
+    const head = glowSprite(0xe8f6ff, 22, 1); const lb = txtSprite22('☄️ 핼리 혜성', '#c8ecff', 120); const g = new THREE.Group(); g.add(tail, head, lb); lb.position.y = -16; scene.add(g);
+    const a = Math.random() * 6.28; STAR22.comet = { g, tail, t: 0, a }; toast('☄️ 와! 핼리 혜성이 밤하늘을 지나가요! (진짜로는 76년에 한 번만 와요. 다음은 2061년!)'); beep([880, 1175, 1568], 0.1);
+  }
+  const C = STAR22.comet; if (!C) return; C.t += 1 / 60; const u = Math.min(1, C.t / 70);
+  const az = C.a + u * 1.6, alt = 0.35 + Math.sin(u * Math.PI) * 0.55, dir = new THREE.Vector3(Math.sin(az) * Math.cos(alt), Math.sin(alt), Math.cos(az) * Math.cos(alt));
+  C.g.position.copy(camera.position).addScaledVector(dir, 520); C.g.lookAt(camera.position); C.tail.rotation.z = 0.5; C.g.visible = n > 0.1;
+  if (u >= 1) { scene.remove(C.g); STAR22.comet = null; }
+}
+GFX.render = (_r => function () { try { skyUpdate22(); } catch (e) { if ((STAR22.err = (STAR22.err || 0) + 1) < 4) console.error('v22 sky', e); } return _r.apply(this, arguments); })(GFX.render);
+// a bright fireball shooting star now and then (on top of the small ones)
+
+// ======================= v22 ③ 한강 남쪽 "우리 동네": 학교·아파트·병원·유치원·노란 버스, 그리고 아이들 친구들 =======================
+// 가족이 정한 대로, 진짜 이름(아이·친구·학교·동네)은 이 파일에 쓰지 않아요. 게임 안 "✏️ 이름 정하기"에서 입력하면 가족 데이터에만 저장돼요.
+const HD22_DEF = { hood: '우리 동네', big: '첫째', small: '둘째', schA: '첫째네 초등학교', kinder: '둘째네 유치원', apt: '우리 아파트', hosp: '큰 병원', schB: '옆 초등학교',
+  kf: [['유치원 친구 1', 'b'], ['유치원 친구 2', 'g'], ['유치원 친구 3', 'b'], ['유치원 친구 4', 'g'], ['', 'g'], ['', 'b']],
+  sf: [['학교 친구 1', 'g'], ['학교 친구 2', 'g'], ['학교 친구 3', 'b'], ['학교 친구 4', 'b'], ['학교 친구 5', 'b'], ['', 'g'], ['', 'b'], ['', 'g']] };
+const HOOD22 = { d: {}, W: null, kids: [], signs: [], bus: null, sub: null, said: 0, seen: false };
+try { HOOD22.d = JSON.parse(localStorage.getItem('fam-hood22') || '{}') || {}; } catch (e) { HOOD22.d = {}; }
+const clean22 = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 20);
+function hd22(k) { const v = clean22(HOOD22.d[k]); return v || HD22_DEF[k]; }
+function hdKids22(k) { const L = Array.isArray(HOOD22.d[k]) ? HOOD22.d[k] : null; return HD22_DEF[k].map((def, i) => { const x = L && L[i]; if (!x) return def; return [clean22(x[0], 12), x[1] === 'g' ? 'g' : 'b']; }).filter(x => x[0]); }
+const bat22 = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 !== 0; };
+const callN22 = w => w + (bat22(w) ? '아' : '야');           // 받침 있으면 '아', 없으면 '야'
+const nmI22 = w => w + (bat22(w) ? '이' : '');               // 받침 있으면 '이'를 붙여요
+const jo22 = (w, a, b) => w + (bat22(w) ? a : b);            // 받침 있으면 a
+// the place (the land is flattened like the wonders)
+const HOODW22 = { id: 'hood22', e: '🏡', rect: [70, -48, 48], m: 14, h: 30, build: buildHood22, get n() { return hd22('hood'); },
+  get fact() { const h = hd22('hood'); return `${h}는 한강 바로 남쪽에 있는 우리 가족 동네예요. ${hd22('schA')}, ${hd22('kinder')}, ${hd22('schB')}, ${hd22('apt')}, ${hd22('hosp')}이 모여 있어요. 노란 유치원 버스가 동네를 빙글빙글 돌고, 친구들이 놀이터와 운동장에서 놀고 있어요. ✏️ 표지판에서 이름을 바꿀 수 있어요 (가족 데이터에만 저장돼요).`; } };
+(function addHood22() {
+  WON19.push(HOODW22); placeW20(HOODW22); const W = HOODW22; let s = 0, n = 0; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { s += baseH19(W.x + i * 24, W.z + j * 16); n++; } W.y = Math.max(1.5, s / n);
+  FL19.no.push([W.x, W.z, 92]); if (typeof JUMP20 !== 'undefined') JUMP20.splice(JUMP20.findIndex(j => j[1].startsWith('서울')) + 1, 0, ['🏡', '우리 동네 (한강 남쪽)', 126.533, 36.874]);
+})();
+function hoodMats22() {
+  const M = wmats19(); if (M.h22road) return M; const L = (c, map, em) => new THREE.MeshLambertMaterial({ color: c, map: map || null, emissive: em || 0 });
+  const winT = (base, frame, rows, lit) => canvasT20(128, 128, (g) => { g.fillStyle = base; g.fillRect(0, 0, 128, 128); for (let y = 0; y < rows; y++) for (let x = 0; x < 4; x++) { g.fillStyle = frame; g.fillRect(x * 32 + 4, y * (128 / rows) + 6, 24, 128 / rows - 14); g.fillStyle = Math.random() < lit ? '#ffe9a8' : '#7fb3d6'; g.fillRect(x * 32 + 6, y * (128 / rows) + 8, 20, 128 / rows - 18); } });
+  Object.assign(M, {
+    h22road: L(0x3c4048), h22line: L(0xffd23f, null, 0x332200), h22walk: L(0xc9c2b4), h22grass: L(0x6fbf5a), h22dirt: L(0xc8945a), h22white: L(0xf4f4f0),
+    h22school: L(0xffffff, winT('#f1dfb8', '#8a6a3a', 3, 0.2)), h22schB: L(0xffffff, winT('#e9c9a6', '#7a4a2a', 3, 0.2)), h22apt: L(0xffffff, winT('#efe4cf', '#9a8a70', 8, 0.35)), h22aptTop: L(0x8a4a3a),
+    h22hosp: L(0xffffff, winT('#f7fafc', '#3a6ea5', 6, 0.3)), h22blue: L(0x2f6fb5), h22red: L(0xe53935), h22kin: L(0xffffff, winT('#ffe58a', '#ff8a65', 2, 0)), h22kinRoof: L(0xff7043),
+    h22bus: L(0xffc61a), h22glass: L(0x9fd3f0, null, 0x10202a), h22black: L(0x222222), h22pink: L(0xff8fb8), h22sky: L(0x6ec6ff), h22green: L(0x43a047), h22trunk: L(0x6d4c41), h22leaf: L(0x3f9a45),
+  });
+  return M;
+}
+function hoodSign22(G, key, fmt, bg, x, y, z, ry, w) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: signTex21(fmt(), bg), side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.y = ry || 0; G.add(m); HOOD22.signs.push({ m, fmt, bg }); return m; }
+function buildHood22(G, W) {
+  hoodMats22(); HOOD22.W = W; HOOD22.G = G; const gb = GB19(), cols = (u, v, hw, hd, h) => TR19.cols.push({ x: TRV.x + W.x + u, z: TRV.z + W.z + v, hw, hd, rot: 0, y0: W.y - 1, y1: W.y + h });
+  // ground, ring road, two streets, sidewalks, centre lines
+  gb.box('h22grass', 148, 0.1, 100, 0, 0.02, 0);
+  const road = (u, v, w, d) => { gb.box('h22walk', w + (w > d ? 0 : 3), 0.12, d + (d > w ? 0 : 3), u, 0.05, v); gb.box('h22road', w, 0.14, d, u, 0.07, v); };
+  road(0, -41, 134, 8); road(0, 41, 134, 8); road(-63, 0, 8, 90); road(63, 0, 8, 90); road(0, 0, 126, 7); road(0, 0, 7, 82);
+  for (let u = -60; u <= 60; u += 6) { gb.box('h22line', 2.6, 0.16, 0.2, u, 0.08, -41); gb.box('h22line', 2.6, 0.16, 0.2, u, 0.08, 41); gb.box('h22line', 2.6, 0.16, 0.18, u, 0.08, 0); }
+  for (let v = -38; v <= 38; v += 6) { gb.box('h22line', 0.2, 0.16, 2.6, -63, 0.08, v); gb.box('h22line', 0.2, 0.16, 2.6, 63, 0.08, v); gb.box('h22line', 0.18, 0.16, 2.6, 0, 0.08, v); }
+  [[-8, 0], [8, 0], [0, -8], [0, 8]].forEach(([u, v]) => { for (let k = -3; k <= 3; k++) gb.box('h22white', u ? 0.6 : 0.9, 0.17, u ? 0.9 : 0.6, u + (u ? 0 : k * 1.2), 0.09, v + (u ? k * 1.2 : 0)); });   // crosswalks
+  // NW: the older child's school + playground (running track, goals)
+  gb.box('h22school', 46, 13, 8, -31, 6.5, -30, 0, 0, 0, 13); gb.box('h22aptTop', 47, 0.8, 9, -31, 13.3, -30); gb.box('h22school', 8, 16, 9, -31, 8, -30, 0, 0, 0, 16); gb.geo('h22red', new THREE.CylinderGeometry(1.2, 1.2, 0.3, 16), -31, 13.5, -25.3, 0, Math.PI / 2); cols(-31, -30, 23.4, 4.4, 16);
+  gb.box('h22dirt', 50, 0.13, 18, -31, 0.06, -14); for (let k = 0; k < 2; k++) { const r = 6 + k * 1.2; for (let a = 0; a < 40; a++) { const t = a / 40 * Math.PI * 2; gb.box('h22white', 0.9, 0.16, 0.16, -31 + Math.cos(t) * r * 2.6, 0.08, -14 + Math.sin(t) * r, -t + Math.PI / 2); } }
+  [-52, -10].forEach(u => { gb.box('h22white', 0.2, 2.2, 0.2, u, 1.1, -16.5); gb.box('h22white', 0.2, 2.2, 0.2, u, 1.1, -11.5); gb.box('h22white', 0.2, 0.2, 5.2, u, 2.2, -14); });
+  hoodSign22(G, 'schA', () => `🏫 ${hd22('schA')}`, '#fff8e1', -15, 10.6, -25.85, 0, 13); hoodSign22(G, 'schA2', () => `🏫 ${hd22('schA')}`, '#fff8e1', -47, 10.6, -25.85, 0, 13);
+  // NE: apartment towers (tall, with a roof crown)
+  [[18, 46], [34, 52], [50, 44]].forEach(([u, h]) => { gb.box('h22apt', 10, h, 10, u, h / 2, -25, 0, 0, 0, h / 3); gb.box('h22aptTop', 11, 2.2, 11, u, h + 1.1, -25); gb.geo('h22aptTop', new THREE.ConeGeometry(4.5, 5, 4), u, h + 4.6, -25, Math.PI / 4); cols(u, -25, 5.2, 5.2, h); });
+  gb.box('h22green', 50, 0.6, 10, 34, 0.3, -11); hoodSign22(G, 'apt', () => `🏢 ${hd22('apt')}`, '#f3e5d0', 34, 54, -19.8, 0, 22); hoodSign22(G, 'apt2', () => `🏢 ${hd22('apt')}`, '#f3e5d0', 34, 2.4, -5.7, 0, 10);
+  // SE: hospital (white, blue band, red cross, helipad, ambulance)
+  gb.box('h22hosp', 38, 24, 14, 31, 12, 20, 0, 0, 0, 12); gb.box('h22blue', 38.4, 1.2, 14.4, 31, 18, 20); gb.box('h22hosp', 14, 8, 10, 31, 4, 10, 0, 0, 0, 8); cols(31, 20, 19.2, 7.2, 24); cols(31, 10, 7.2, 5.2, 8);
+  gb.box('h22red', 1.6, 6, 0.4, 31, 20.5, 12.6); gb.box('h22red', 6, 1.6, 0.4, 31, 20.5, 12.6); gb.geo('h22white', new THREE.CylinderGeometry(5, 5, 0.3, 20), 40, 24.2, 20); gb.box('h22red', 0.8, 0.32, 4, 38.6, 24.4, 20); gb.box('h22red', 0.8, 0.32, 4, 41.4, 24.4, 20); gb.box('h22red', 3.6, 0.32, 0.8, 40, 24.4, 20);
+  gb.box('h22white', 2.2, 2.2, 5, 18, 1.4, 6); gb.box('h22red', 2.24, 0.4, 5.04, 18, 1.6, 6); gb.box('h22glass', 2.1, 0.8, 0.1, 18, 2, 3.5); [[-0.9, 4.4], [0.9, 4.4], [-0.9, 7.6], [0.9, 7.6]].forEach(([a, b]) => gb.geo('h22black', new THREE.CylinderGeometry(0.4, 0.4, 0.3, 10), 18 + a * 1.2, 0.4, b, 0, 0, Math.PI / 2));
+  hoodSign22(G, 'hosp', () => `🏥 ${hd22('hosp')}`, '#e3f2fd', 31, 16, 4.9, 0, 16); hoodSign22(G, 'er', () => '🚑 응급실', '#ffebee', 31, 6, 4.9, 0, 6);
+  // SW: the younger child's kindergarten (yellow, slide & swing in the yard) + the other primary school
+  gb.box('h22kin', 18, 7, 9, -48, 3.5, 31, 0, 0, 0, 7); gb.geo('h22kinRoof', new THREE.ConeGeometry(13, 4, 4), -48, 9, 31, Math.PI / 4); cols(-48, 31, 9.2, 4.7, 9);
+  gb.box('h22grass', 20, 0.14, 17, -48, 0.07, 14);
+  for (let u = -58; u <= -38; u += 1.4) { gb.box('h22pink', 0.12, 1, 0.12, u, 0.5, 5.5); } gb.box('h22pink', 20, 0.12, 0.12, -48, 1, 5.5);
+  gb.box('h22sky', 1.2, 2.6, 1.2, -53, 1.3, 12); gb.box('h22pink', 1.1, 0.15, 4.4, -53, 1.3, 14.4, 0, -0.55); gb.box('h22sky', 0.15, 2.8, 0.15, -44, 1.4, 11); gb.box('h22sky', 0.15, 2.8, 0.15, -40, 1.4, 11); gb.box('h22sky', 4.2, 0.15, 0.15, -42, 2.8, 11);
+  [-43, -41].forEach(u => { gb.box('h22black', 0.04, 1.8, 0.04, u, 1.9, 11); gb.box('h22pink', 0.7, 0.1, 0.4, u, 1, 11); });
+  gb.geo('h22dirt', new THREE.CylinderGeometry(2.2, 2.2, 0.2, 16), -47, 0.1, 19);
+  hoodSign22(G, 'kinder', () => `🌈 ${hd22('kinder')}`, '#fff3c4', -48, 6, 26.4, Math.PI, 14); hoodSign22(G, 'kinder2', () => `🌈 ${hd22('kinder')}`, '#fff3c4', -48, 6, 35.6, 0, 14);
+  gb.box('h22schB', 24, 11, 8, -19, 5.5, 30, 0, 0, 0, 11); gb.box('h22aptTop', 25, 0.8, 9, -19, 11.3, 30); cols(-19, 30, 12.4, 4.4, 12); gb.box('h22dirt', 22, 0.13, 16, -19, 0.06, 15);
+  hoodSign22(G, 'schB', () => `🏫 ${hd22('schB')}`, '#fdebd3', -19, 8.6, 25.9, Math.PI, 14);
+  // trees along the streets, a flag at each school
+  for (let u = -66; u <= 66; u += 11) [-46, 46].forEach(v => { gb.geo('h22trunk', new THREE.CylinderGeometry(0.2, 0.28, 2.4, 6), u, 1.2, v); gb.geo('h22leaf', new THREE.SphereGeometry(1.7, 8, 6), u, 3.2, v); });
+  // the entrance gate (east side, toward the station) with the name, the info board and the "change names" board
+  gb.box('h22aptTop', 0.8, 7, 0.8, 68, 3.5, -5); gb.box('h22aptTop', 0.8, 7, 0.8, 68, 3.5, 5); gb.box('h22aptTop', 1, 1.2, 11, 68, 7.2, 0);
+  hoodSign22(G, 'gate', () => `🏡 ${hd22('hood')}`, '#e8f5e9', 68.6, 7.2, 0, Math.PI / 2, 11); hoodSign22(G, 'gate2', () => `🏡 ${hd22('hood')}`, '#e8f5e9', 67.4, 7.2, 0, -Math.PI / 2, 11);
+  const bd = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.2, 0.25), M9(0x6d4c41)); bd.position.set(70, 1.1, 9); G.add(bd); hoodSign22(G, 'edit', () => '✏️ 동네·친구 이름 정하기', '#fff8e1', 70.2, 2.4, 9, Math.PI / 2, 4.4);
+  act19(W, 70.5, 9, 'hood22e', '✏️ 동네·친구 이름 정하기'); act19(W, 70.5, -9, 'info', `📖 우리 동네 이야기`);
+  gb.build(G);
+  // the yellow kindergarten bus
+  HOOD22.bus = bus22(G); hoodKids22();
+}
+function bus22(G) {
+  const M = hoodMats22(), g = new THREE.Group(), b = (m, w, h, d, x, y, z) => { const o = new THREE.Mesh(unitBox, M[m]); o.scale.set(w, h, d); o.position.set(x, y, z); g.add(o); return o; };
+  b('h22bus', 2.5, 2.4, 8, 0, 1.75, 0); b('h22glass', 2.56, 0.8, 6.6, 0, 2.3, -0.4); b('h22glass', 2.2, 0.9, 0.08, 0, 2.2, 4.02); b('h22black', 2.6, 0.25, 8.05, 0, 0.6, 0); b('h22red', 0.5, 0.5, 0.06, -1.2, 1.6, 4.05);
+  [[-1.2, 2.6], [1.2, 2.6], [-1.2, -2.6], [1.2, -2.6]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 12), M.h22black); w.rotation.z = Math.PI / 2; w.position.set(x, 0.5, z); g.add(w); });
+  const sg = [1, -1].map(sd => { const m = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.75), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(sd * 1.28, 1.2, -0.3); m.rotation.y = sd * Math.PI / 2; g.add(m); return m; });
+  const stop = new THREE.Mesh(new THREE.CircleGeometry(0.45, 8), M.h22red); stop.position.set(-1.6, 1.8, 2.5); stop.rotation.y = -Math.PI / 2; stop.visible = false; g.add(stop);
+  G.add(g); const B = { g, sg, stop, s: 0, wait: 0, lap: 0, park: 0 }; busName22(B); return B;
+}
+function busName22(B) { B.sg.forEach(m => { m.material.map && m.material.map.dispose(); m.material.map = signTex21(`🚌 ${hd22('kinder')}`, '#ffe082'); m.material.needsUpdate = true; }); }
+// the loop the bus drives (right side of the ring road), and where it stops
+const BUSP22 = [[-61, -39], [61, -39], [61, 39], [-61, 39]], BUSL22 = (() => { let s = 0; return BUSP22.map((p, i) => { const q = BUSP22[(i + 1) % 4], l = Math.hypot(q[0] - p[0], q[1] - p[1]), o = { p, q, s0: s, l }; s += l; return o; }); })(), BUSLEN22 = BUSL22.reduce((a, o) => a + o.l, 0), BUSSTOP22 = BUSL22[2].s0 + (61 - -48);
+function busAt22(s) { s = ((s % BUSLEN22) + BUSLEN22) % BUSLEN22; for (const o of BUSL22) if (s <= o.s0 + o.l) { const t = (s - o.s0) / o.l; return [o.p[0] + (o.q[0] - o.p[0]) * t, o.p[1] + (o.q[1] - o.p[1]) * t, Math.atan2(o.q[0] - o.p[0], o.q[1] - o.p[1])]; } return [BUSP22[0][0], BUSP22[0][1], 0]; }
+// the friends: kindergarten friends play in the yard, school friends (in uniform) on the playground
+function kid22(name, g, uni, h) {
+  const shirt = uni ? 0x1f2b5c : (g === 'g' ? [0xff8fb8, 0xb388ff, 0xffb74d][(Math.random() * 3) | 0] : [0x42a5f5, 0x66bb6a, 0xffca28][(Math.random() * 3) | 0]);
+  const o = makeNpc(shirt, h, [0x2b1a10, 0x3b2a1a, 0x4a2c16][(Math.random() * 3) | 0], uni ? (g === 'g' ? 0xf4f4f4 : 0x4a4f5c) : (g === 'g' ? 0xffffff : 0x3a5a8a)); scene.remove(o);
+  const add = (geo, c, x, y, z) => { const m = new THREE.Mesh(geo, M9(c)); m.position.set(x, y, z); o.add(m); return m; };
+  if (g === 'g') { add(new THREE.CylinderGeometry(0.4, 0.62, 0.42, 12), uni ? 0x2e3d6b : 0xff7fa8, 0, 0.82 * h, 0); add(new THREE.BoxGeometry(0.62, 0.7, 0.16), 0x2b1a10, 0, 1.7 * h - 0.1, -0.28); [-1, 1].forEach(s => add(new THREE.SphereGeometry(0.13, 8, 6), 0xff5c8a, s * 0.34, 2.0 * h, -0.1)); }
+  if (uni) { add(new THREE.BoxGeometry(0.42, 0.14, 0.2), 0xffffff, 0, 1.5 * h, 0.32); add(new THREE.BoxGeometry(0.12, 0.3, 0.06), g === 'g' ? 0xd32f2f : 0x8e1b1b, 0, 1.36 * h, 0.42); add(new THREE.BoxGeometry(0.18, 0.12, 0.04), 0xffd54f, -0.22, 1.2 * h, 0.4); }
+  else { add(new THREE.CylinderGeometry(0.36, 0.4, 0.2, 12), 0xffd23f, 0, 2.12 * h, 0); add(new THREE.CylinderGeometry(0.55, 0.55, 0.04, 14), 0xffd23f, 0, 2.03 * h, 0.06); }
+  const lb = txtSprite22(name, '#ffffff', 5); lb.renderOrder = 9; lb.material.depthTest = false; lb.position.y = 2.55 * h + 0.15; o.add(lb);
+  const bub = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false })); bub.visible = false; bub.scale.set(4.6, 4.6 * 200 / 640, 1); bub.position.y = 2.55 * h + 1.1; bub.renderOrder = 10; o.add(bub);
+  return { o, lb, bub };
+}
+function hoodKids22() {
+  const G = HOOD22.G; if (!G) return; HOOD22.kids.forEach(k => G.remove(k.o)); HOOD22.kids = [];
+  const make = (list, grp, cx, cz, r, uni, h) => list.forEach(([n, g], i) => { const K = kid22(n, g, uni, h); G.add(K.o); const a = i / list.length * 6.28; Object.assign(K, { n, g, grp, cx, cz, r, x: cx + Math.sin(a) * r * 0.6, z: cz + Math.cos(a) * r * 0.6, tx: 0, tz: 0, wait: Math.random() * 2, sp: 1.3 + Math.random() * 0.5, sayAt: 0, bubUntil: 0, ph: Math.random() * 9 }); K.tx = K.x; K.tz = K.z; HOOD22.kids.push(K); });
+  make(hdKids22('kf'), 'k', -48, 14, 7, false, 0.72); make(hdKids22('sf'), 's', -31, -14, 14, true, 0.9);
+}
+function hoodRefresh22() { HOOD22.signs.forEach(S => { S.m.material.map && S.m.material.map.dispose(); S.m.material.map = signTex21(S.fmt(), S.bg); S.m.material.needsUpdate = true; }); if (HOOD22.bus) busName22(HOOD22.bus); hoodKids22(); }
+// what the friends say
+function lines22(K, mem) {
+  const B = hd22('big'), S = hd22('small');
+  if (K.grp === 'k') {
+    if (mem === 'small') return [`${S}~ 어디 가?`, `${S} 사랑해~ 💕`, `${S}, 너가 유치원에서 제일 예뻐!`, `${jo22(S, '이랑', '랑')} 같이 놀고 싶어! 🤗`, `${S} 오늘 옷 진짜 예쁘다! 👗`, `${jo22(nmI22(S), '은', '는')} 웃는 게 제일 귀여워 😊`, `${S} 최고! 👍`, `${jo22(nmI22(S), '은', '는')} 그림도 정말 잘 그려 🎨`, `${jo22(nmI22(S), '은', '는')} 노래도 잘 불러 🎵`, `${S}, 너는 내 제일 친한 친구야!`, `${S} 머리 너무 예쁘다~ 🎀`, `${S} 보고 싶었어! 🥰`, `${jo22(nmI22(S), '은', '는')} 착하고 친절해!`, `${S} 같이 미끄럼틀 타자! 🛝`, `${jo22(nmI22(S), '은', '는')} 춤도 잘 춰 💃`, `우리 반에서 ${jo22(S, '이가', '가')} 제일 인기 많아! ⭐`, `${S}, 너는 공주님 같아 👑`, `${S}, 내 간식 나눠 줄게! 🍪`, `${S}, 너 진짜 멋져!`, `${S}, 내일도 같이 놀자! 🌈`];
+    if (mem === 'dad' || mem === 'mom') { const t = mem === 'dad' ? '아버님' : '어머님'; return [`안녕하세요, ${S} ${t}! 👋`, `${S} ${t}, 안녕하세요~ 😊`, `${S} ${t}! ${jo22(nmI22(S), '은', '는')} 유치원에서 제일 인기 많아요!`, `${S} ${t}, ${S} 정말 착해요!`, `${S} ${t}, 오늘도 ${mem === 'dad' ? '멋지세요' : '예쁘세요'}! ✨`, `${S} ${t}, ${S}랑 또 놀게 해 주세요!`]; }
+    if (mem === 'big') return [`${S} 언니다! 안녕하세요~ 😊`, `${S} 언니 멋있다!`, `언니, ${jo22(S, '이랑', '랑')} 같이 놀아도 돼요?`, `${S} 언니는 키가 커서 좋겠다~`];
+  } else {
+    if (mem === 'big') return [`${callN22(B)}, 넌 왜 이렇게 성실해?`, `${callN22(B)}, 넌 왜 이렇게 공부를 잘해?`, `${jo22(nmI22(B), '은', '는')} 정말 얌전하고 착해 😊`, `${callN22(B)}, 숙제 벌써 다 했어? 역시 대단해!`, `${jo22(nmI22(B), '은', '는')} 발표도 진짜 잘해! 🎤`, `${callN22(B)}, 너 글씨 너무 예쁘다 ✍️`, `${jo22(nmI22(B), '은', '는')} 우리 반 모범생이야 🏅`, `${callN22(B)}, 수학 문제 좀 알려 줘!`, `${jo22(nmI22(B), '은', '는')} 친구들을 잘 도와줘서 좋아 💛`, `${callN22(B)}, 너 책 정말 많이 읽는다 📚`, `${jo22(nmI22(B), '은', '는')} 선생님한테 칭찬 제일 많이 받아!`, `${callN22(B)}, 넌 뭐든지 열심히 해서 멋져!`, `${jo22(nmI22(B), '은', '는')} 정말 똑똑해 🤓`, `${callN22(B)}, 오늘도 반가워! 😄`, `${jo22(nmI22(B), '이가', '가')} 반장 하면 좋겠어!`, `${callN22(B)}, 같이 도서관 갈래?`, `${callN22(B)}, 넌 마음씨가 정말 고와 🌸`, `${callN22(B)}, 넌 우리 반 자랑이야! ✨`, `${callN22(B)}, 너처럼 되고 싶어!`, `${jo22(nmI22(B), '은', '는')} 약속을 꼭 지켜서 믿음직해 🤝`];
+    if (mem === 'dad' || mem === 'mom') { const t = mem === 'dad' ? '아버님' : '어머님', N = nmI22(B); return [`안녕하세요, ${N} ${t}! 👋`, `${N} ${t}, 안녕하세요~ 🙇`, `${N} ${t}! ${jo22(N, '은', '는')} 우리 반에서 최고예요!`, `${N} ${t}, ${jo22(N, '은', '는')} 공부를 정말 잘해요!`, `${N} ${t}, ${jo22(N, '은', '는')} 정말 착해요!`, `${N} ${t}, 오늘도 좋은 하루 보내세요! 😊`]; }
+    if (mem === 'small') return [`${jo22(nmI22(B), '이', '')} 동생이다! 귀여워~ 🥰`, `${S} 안녕! 언니 어디 있어?`, `${S}, 너 언니 닮아서 똑똑하겠다!`, `${S}, 사탕 줄까? 🍬`];
+  }
+  return ['안녕하세요! 👋', '반가워요! 😊'];
+}
+function sayK22(K, t, sec) { K.bub.material.map && K.bub.material.map.dispose(); K.bub.material.map = bubbleTex16(t); K.bub.material.needsUpdate = true; K.bub.visible = true; K.bubUntil = Date.now() + (sec || 3.5) * 1000; }
+function hoodFrame22(dt, now) {
+  const W = HOODW22, G = HOOD22.G; if (!G || !G.visible || !player || state.loc !== 'travel') return; const px = player.position.x - TRV.x - W.x, pz = player.position.z - TRV.z - W.z, far = Math.hypot(px, pz) > 260;
+  // bus: two laps, then a rest at the kindergarten
+  const B = HOOD22.bus; if (B) { if (B.wait > 0) { B.wait -= dt; B.stop.visible = true; } else { B.stop.visible = false; const s0 = B.s; B.s += dt * 7.5; const a = ((s0 - BUSSTOP22) % BUSLEN22 + BUSLEN22) % BUSLEN22, b = ((B.s - BUSSTOP22) % BUSLEN22 + BUSLEN22) % BUSLEN22; if (b < a) { B.lap++; B.s = BUSSTOP22; B.wait = B.lap % 3 === 0 ? 45 : 8; if (!far && Math.hypot(px + 48, pz - 39) < 40) { beep([523, 659], 0.12); toast(`🚌 ${hd22('kinder')} 노란 버스가 도착했어요! 빵빵~`); } } }
+    const [u, v, a] = busAt22(B.s); B.g.position.set(u, 0.05, v); B.g.rotation.y = a; }
+  if (far) return; if (!HOOD22.seen && Math.hypot(px, pz) < 90) { HOOD22.seen = true; toast(`🏡 ${hd22('hood')}에 왔어요! 친구들이 놀고 있어요. ✏️ 입구 표지판에서 이름을 바꿀 수 있어요`); }
+  const mem = pf && pf.id, tk = Date.now();
+  for (const K of HOOD22.kids) {
+    const d = Math.hypot(px - K.x, pz - K.z), fan = d < 16 && ((K.grp === 'k' && mem === 'small') || (K.grp === 's' && mem === 'big'));
+    if (fan && d > 2.6) { const a = K.ph; K.tx = px + Math.sin(a) * 2.4 - (px - K.x) / d * 0.5; K.tz = pz + Math.cos(a) * 2.4; K.wait = 0; }
+    const ex = K.tx - K.x, ez = K.tz - K.z, e = Math.hypot(ex, ez);
+    if (e > 0.25) { const st = Math.min(e, K.sp * (fan ? 2.2 : 1) * dt); K.x += ex / e * st; K.z += ez / e * st; K.o.rotation.y = Math.atan2(ex, ez); K.o.position.y = Math.abs(Math.sin(now / 140 + K.ph)) * 0.12; }
+    else { K.o.position.y = d < 7 ? Math.max(0, Math.sin(now / 160 + K.ph)) * 0.18 : 0; if (d < 7) K.o.rotation.y = Math.atan2(px - K.x, pz - K.z); else if ((K.wait -= dt) < 0) { K.wait = 1.5 + Math.random() * 4; const a = Math.random() * 6.28, r = Math.random() * K.r; K.tx = K.cx + Math.sin(a) * r; K.tz = K.cz + Math.cos(a) * r; } }
+    K.o.position.x = K.x; K.o.position.z = K.z; if (K.bub.visible && tk > K.bubUntil) K.bub.visible = false;
+  }
+  // one friend talks at a time (every ~2.6 s while I am close)
+  if (tk > HOOD22.said) { const near = HOOD22.kids.filter(K => Math.hypot(px - K.x, pz - K.z) < 8 && !K.bub.visible); if (near.length) { const K = near[(Math.random() * near.length) | 0], L = lines22(K, mem); sayK22(K, L[(Math.random() * L.length) | 0], 3.4); HOOD22.said = tk + 2600; beep([880 + Math.random() * 300], 0.05, 'sine');
+    if (!HOOD22.toldK && ((K.grp === 'k' && mem === 'small') || (K.grp === 's' && mem === 'big'))) { HOOD22.toldK = true; toast(K.grp === 'k' ? `💕 ${hd22('kinder')} 친구들이 ${jo22(hd22('small'), '이를', '를')} 엄청 좋아해요!` : `🌟 ${hd22('schA')} 친구들이 ${jo22(nmI22(hd22('big')), '을', '를')} 칭찬해요!`); } } }
+}
+travelFrame19 = (_f => function (dt, T, now) { const r = _f.apply(this, arguments); try { hoodFrame22(dt || 0.016, now || performance.now()); } catch (e) { if ((HOOD22.err = (HOOD22.err || 0) + 1) < 4) console.error('v22 hood', e); } return r; })(travelFrame19);
+wonderDo19 = (_d => function (A) { if (A.k === 'hood22e') { openHood22(); return; } return _d.apply(this, arguments); })(wonderDo19);
+// ✏️ the name form (saved only in the family data, never in the game file)
+function openHood22() {
+  ov19('✏️ 우리 동네·친구 이름 정하기', '여기 쓴 이름은 우리 가족 데이터에만 저장돼요. 모두에게 공개된 게임 파일에는 들어가지 않아요. 빈칸은 기본 이름으로 보여요.', box => {
+    const D = HOOD22.d, inp = {}, wrap = document.createElement('div'); wrap.style.cssText = 'grid-column:1/-1;display:flex;flex-direction:column;gap:6px;text-align:left';
+    const row = (lab, k, ph) => { const l = document.createElement('label'); l.style.cssText = 'display:flex;gap:6px;align-items:center'; const s = document.createElement('span'); s.textContent = lab; s.style.cssText = 'min-width:118px;font-size:14px'; const i = document.createElement('input'); i.type = 'text'; i.maxLength = 20; i.value = clean22(D[k]); i.placeholder = ph; i.style.cssText = 'flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid #bbb;font-size:15px'; l.append(s, i); wrap.append(l); inp[k] = i; };
+    const h = t => { const p = document.createElement('p'); p.className = 'v19-h4'; p.textContent = t; p.style.margin = '8px 0 2px'; wrap.append(p); };
+    h('👧 우리 아이들'); row('첫째 이름', 'big', '첫째'); row('둘째 이름', 'small', '둘째');
+    h('🏡 동네와 건물'); row('동네 이름', 'hood', HD22_DEF.hood); row('첫째 학교', 'schA', HD22_DEF.schA); row('둘째 유치원', 'kinder', HD22_DEF.kinder); row('아파트', 'apt', HD22_DEF.apt); row('병원', 'hosp', HD22_DEF.hosp); row('옆 학교', 'schB', HD22_DEF.schB);
+    const kids = {}; const kidRows = (k, title) => { h(title); kids[k] = HD22_DEF[k].map((def, i) => { const cur = Array.isArray(D[k]) && D[k][i] ? D[k][i] : null, l = document.createElement('div'); l.style.cssText = 'display:flex;gap:6px;align-items:center'; const i1 = document.createElement('input'); i1.type = 'text'; i1.maxLength = 12; i1.value = cur ? clean22(cur[0], 12) : ''; i1.placeholder = def[0] || '(비워 두면 안 나와요)'; i1.style.cssText = 'flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid #bbb;font-size:15px'; let g = cur ? cur[1] : def[1]; const gb = document.createElement('button'); gb.type = 'button'; gb.className = 'chip'; const sync = () => { gb.textContent = g === 'g' ? '👧 여자' : '👦 남자'; }; sync(); gb.onclick = () => { g = g === 'g' ? 'b' : 'g'; sync(); }; l.append(i1, gb); wrap.append(l); return () => [clean22(i1.value, 12) || def[0], g]; }); };
+    kidRows('kf', '🌈 둘째 유치원 친구들'); kidRows('sf', '🏫 첫째 학교 친구들 (교복)');
+    const sv = document.createElement('button'); sv.type = 'button'; sv.className = 'chip'; sv.textContent = '💾 저장하기'; sv.style.cssText = 'margin-top:10px;font-size:16px;padding:10px';
+    sv.onclick = () => { const d = {}; for (const k in inp) { const v = clean22(inp[k].value); if (v) d[k] = v; } for (const k in kids) d[k] = kids[k].map(f => f()); HOOD22.d = d; try { localStorage.setItem('fam-hood22', JSON.stringify(d)); } catch (e) {} if (db) db.doc('world/hood22').set(d).catch(() => {}); hoodRefresh22(); $('v19Ov').hidden = true; toast('💾 저장했어요! 가족 모두의 게임에 똑같이 보여요'); beep([659, 784, 988], 0.08); };
+    wrap.append(sv); box.append(wrap);
+  }, true);
+}
+// family data: listen once the database is ready
+setInterval(() => { if (!db || HOOD22.sub) return; try { HOOD22.sub = db.doc('world/hood22').onSnapshot(s => { if (!s.exists) return; const d = s.data(); if (!d || typeof d !== 'object') return; if (JSON.stringify(d) === JSON.stringify(HOOD22.d)) return; HOOD22.d = d; try { localStorage.setItem('fam-hood22', JSON.stringify(d)); } catch (e) {} hoodRefresh22(); }); } catch (e) { HOOD22.sub = 1; } }, 2500);
+// the ✨ 화면 panel also gets a button for it
+setTimeout(() => { const p = $('gfxPanel'); if (!p || $('v22HoodBtn')) return; const b = document.createElement('button'); b.type = 'button'; b.id = 'v22HoodBtn'; b.className = 'chip'; b.textContent = '✏️ 우리 동네·친구 이름'; b.style.margin = '6px 4px'; b.onclick = () => { p.hidden = true; openHood22(); }; p.append(b); }, 1500);
+
+// ======================= v22 ④ 🧳 세계 여행사: 대륙별 관광기차 · 기차 안 망원경·책·음악·일기·노트·그림·카메라 =======================
+// 일기·노트·사진·그림은 가족 데이터(journal22/내 id)에 영구 저장돼요. 저장할 때 날짜와 시간이 같이 기록돼요.
+const TOUR_PRICE22 = 300000;
+const TOURS22 = [
+  { k: 'europe', e: '🌍', n: '유럽', stops: ['bigben', 'mills', 'eiffel', 'versa', 'neusch', 'pisa', 'colos', 'parth', 'basil'] },
+  { k: 'africa', e: '🦁', n: '아프리카', stops: ['giza', 'luxor', [34.8, -2.3, '세렝게티 초원', '🦓', '탄자니아 세렝게티에서는 해마다 누 떼 150만 마리가 풀을 찾아 크게 이동해요!'], 'kili', [25.85, -17.9, '빅토리아 폭포', '💦', '잠비아와 짐바브웨 사이의 큰 폭포예요. 물보라가 너무 커서 "천둥 치는 연기"라고 불러요.'], [18.47, -34.35, '희망봉', '🌊', '아프리카 남쪽 끝 바위 곶이에요. 옛날 뱃사람들이 인도로 가는 길에 꼭 지나갔어요.']] },
+  { k: 'asia', e: '🌏', n: '아시아', stops: ['petra', 'taj', [86.9, 27.99, '에베레스트산', '🏔️', '세계에서 가장 높은 산(8,849m)! 네팔과 중국 사이 히말라야에 있어요.'], 'angkor', [116.2, 40.6, '만리장성', '🧱', '중국의 만리장성은 이어진 길이가 2만 km가 넘는 아주 긴 성벽이에요.'], 'gbk', 'hood22', 'torii'] },
+  { k: 'namerica', e: '🗽', n: '북아메리카', stops: ['canyon', 'chichen', [-79.07, 43.08, '나이아가라 폭포', '💦', '미국과 캐나다 사이의 폭포예요. 1초에 물이 2,800톤 넘게 떨어져요!'], 'nyc', 'liberty'] },
+  { k: 'samerica', e: '🦜', n: '남아메리카', stops: ['machu', [-60, -3.1, '아마존 열대우림', '🌳', '지구에서 가장 큰 열대우림이에요. 지구 생물의 10%가 여기 산대요!'], [-54.44, -25.69, '이구아수 폭포', '💦', '브라질과 아르헨티나 사이에 폭포가 275개나 모여 있어요.'], 'christ'] },
+  { k: 'oceania', e: '🦘', n: '오세아니아', stops: [[146, -17, '그레이트 배리어 리프', '🐠', '세계에서 가장 큰 산호초! 우주에서도 보일 만큼 길어요.'], 'uluru', 'opera', [174.7, -36.8, '뉴질랜드 오클랜드', '🥝', '뉴질랜드에는 날지 못하는 새 "키위"가 살아요.']] },
+  { k: 'arctic', e: '🧊', n: '북극', stops: [[-19, 64.9, '아이슬란드', '🌋', '불(화산)과 얼음(빙하)의 나라! 밤하늘에 오로라가 춤춰요.'], [-42, 72, '그린란드 빙하', '🧊', '세계에서 가장 큰 섬이에요. 땅의 80%가 두꺼운 얼음으로 덮여 있어요.'], [17, 78, '스발바르', '🐻‍❄️', '북극곰이 사람보다 많은 섬이에요! 씨앗 저장고도 있어요.']] },
+  { k: 'antarctic', e: '🐧', n: '남극', stops: ['sejong', [-45, -74, '웨들해 황제펭귄 마을', '🐧', '황제펭귄 아빠들은 알을 발 위에 올리고 두 달 동안 굶으며 지켜요.'], [0, -82, '남극점 가는 길', '🧭', '남극점은 지구 자전축이 땅과 만나는 곳이에요. 영하 50도까지 내려가요!']] },
+];
+const TRN22 = { on: null, G: null, fast: false, hud: null };
+function stopInfo22(s) {
+  if (typeof s === 'string') { const W = WON19.find(w => w.id === s); if (!W || W.x === undefined) return null; const R = W.sq ? W.sq * 1.3 : W.rect ? Math.max(W.rect[0], -W.rect[1], W.rect[2]) : (W.r || 30); return { x: W.x, z: W.z, R, n: W.n, e: W.e, fact: W.fact || '' }; }
+  const [lo, la, n, e, fact] = s, [x, z] = LL20(lo + JPW20(lo, la), la); return { x, z, R: 20, n, e, fact };
+}
+function tourPath22(T) {
+  const S = T.stops.map(stopInfo22).filter(Boolean);
+  S.forEach((s, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)]; let dx = b.x - a.x, dz = b.z - a.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const off = s.R + 26; let best = null;
+    for (const sd of [1, -1]) { const px = s.x - dz * off * sd, pz = s.z + dx * off * sd, q = sdf20(px, pz); if (!best || q > best[2]) best = [px, pz, q]; } s.px = best[0]; s.pz = best[1]; });
+  const P = [], stopAt = [], cr = (a, b, c, d, t) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+  for (let i = 0; i < S.length - 1; i++) { const p0 = S[Math.max(0, i - 1)], p1 = S[i], p2 = S[i + 1], p3 = S[Math.min(S.length - 1, i + 2)], n = Math.max(2, Math.ceil(Math.hypot(p2.px - p1.px, p2.pz - p1.pz) / 4));
+    stopAt.push(P.length); for (let k = 0; k < n; k++) { const t = k / n; P.push([cr(p0.px, p1.px, p2.px, p3.px, t), cr(p0.pz, p1.pz, p2.pz, p3.pz, t)]); } }
+  stopAt.push(P.length); P.push([S[S.length - 1].px, S[S.length - 1].pz]);
+  const g = P.map(([x, z]) => Math.max(hT19(TRV.x + x, TRV.z + z), 0)), N = P.length, y = new Float32Array(N);
+  for (let j = 0; j < N; j++) { let m = 0; for (let k = Math.max(0, j - 5); k <= Math.min(N - 1, j + 5); k++) m = Math.max(m, g[k]); y[j] = m + 1.4; }
+  for (let j = 1; j < N; j++) y[j] = Math.max(y[j], y[j - 1] - 0.5); for (let j = N - 2; j >= 0; j--) y[j] = Math.max(y[j], y[j + 1] - 0.5);
+  const sm = Float32Array.from(y); for (let j = 2; j < N - 2; j++) sm[j] = Math.max(g[j] + 1, (y[j - 2] + y[j - 1] + y[j] + y[j + 1] + y[j + 2]) / 5);
+  const s = new Float32Array(N); for (let j = 1; j < N; j++) s[j] = s[j - 1] + Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1], sm[j] - sm[j - 1]);
+  return { S, P, y: sm, g, s, len: s[N - 1], stopS: stopAt.map(j => s[j]) };
+}
+function pathAt22(A, d) {
+  const s = A.s; d = Math.max(0, Math.min(A.len, d)); let lo = 0, hi = s.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (s[m] <= d) lo = m; else hi = m; }
+  const t = (d - s[lo]) / ((s[hi] - s[lo]) || 1); return [A.P[lo][0] + (A.P[hi][0] - A.P[lo][0]) * t, A.y[lo] + (A.y[hi] - A.y[lo]) * t, A.P[lo][1] + (A.P[hi][1] - A.P[lo][1]) * t];
+}
+function buildTrack22(A) {
+  const G = new THREE.Group(); G.position.set(TRV.x, 0, TRV.z); TG19.add(G); const N = A.P.length, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3();
+  const sl = new THREE.InstancedMesh(new THREE.BoxGeometry(2.8, 0.2, 0.5), M9(0x5d4037), N); let pil = [];
+  const L = [], R = [], idx = [];
+  for (let j = 0; j < N; j++) { const a = A.P[Math.max(0, j - 1)], b = A.P[Math.min(N - 1, j + 1)], yaw = Math.atan2(b[0] - a[0], b[1] - a[1]), [x, z] = A.P[j], y = A.y[j]; e.set(0, yaw, 0); q.setFromEuler(e); p.set(x, y, z); m4.compose(p, q, sc.set(1, 1, 1)); sl.setMatrixAt(j, m4);
+    const cx = Math.cos(yaw), sx = Math.sin(yaw); [-0.75, 0.75].forEach((o, k) => { const arr = k ? R : L; arr.push(x + cx * (o - 0.07), y + 0.2, z - sx * (o - 0.07), x + cx * (o + 0.07), y + 0.2, z - sx * (o + 0.07)); });
+    if (j % 3 === 0 && y - A.g[j] > 2.2) pil.push([x, A.g[j] - 1, z, y - A.g[j] + 0.9]); }
+  for (let j = 0; j < N - 1; j++) { const a = j * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(a, c, b, b, c, d); }
+  [L, R].forEach(V => { const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); gg.setIndex(idx); gg.computeVertexNormals(); const m = new THREE.Mesh(gg, new THREE.MeshLambertMaterial({ color: 0xb0bec5, side: THREE.DoubleSide, emissive: 0x222222 })); m.frustumCulled = false; G.add(m); });
+  sl.frustumCulled = false; G.add(sl);
+  if (pil.length) { const pm = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.7, 1, 8), M9(0x9e9e9e), pil.length); pil.forEach(([x, y0, z, h], i) => { m4.compose(p.set(x, y0 + h / 2, z), q.identity(), sc.set(1, h, 1)); pm.setMatrixAt(i, m4); }); pm.frustumCulled = false; G.add(pm); }
+  return G;
+}
+function trainModel22() {
+  const mk = (len, col, loco) => { const g = new THREE.Group(), b = (c, w, h, d, x, y, z) => { const o = new THREE.Mesh(unitBox, M9(c)); o.scale.set(w, h, d); o.position.set(x, y, z); g.add(o); return o; };
+    b(0x263238, 2.6, 0.5, len, 0, 0.75, 0); [-1, 1].forEach(sd => [-len / 2 + 1.4, len / 2 - 1.4].forEach(z => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.3, 12), M9(0x111111)); w.rotation.z = Math.PI / 2; w.position.set(sd * 1.15, 0.5, z); g.add(w); }));
+    if (loco) { const bo = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, len * 0.6, 14), M9(col)); bo.rotation.x = Math.PI / 2; bo.position.set(0, 2.1, len * 0.15); g.add(bo); b(0xffd54f, 2.6, 0.25, len * 0.62, 0, 1.05, len * 0.15); b(col, 2.6, 2.9, len * 0.32, 0, 2.45, -len * 0.32); b(0x212121, 2.9, 0.25, len * 0.36, 0, 3.95, -len * 0.32); b(0xbfe6ff, 2.62, 0.9, 1.2, 0, 2.9, -len * 0.32);
+      const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 1.4, 10), M9(0x212121)); ch.position.set(0, 3.6, len * 0.36); g.add(ch); b(0xc62828, 2.4, 0.8, 0.3, 0, 0.9, len / 2 - 0.1); const lt = new THREE.Mesh(new THREE.CircleGeometry(0.35, 12), new THREE.MeshBasicMaterial({ color: 0xfff59d })); lt.position.set(0, 2.1, len * 0.45 + 0.02); g.add(lt); const s = sign('🚂 관광기차', '#c62828', '#fff', 2.4, 0.6); s.position.set(1.32, 2.5, -len * 0.32); s.rotation.y = Math.PI / 2; g.add(s); const s2 = s.clone(); s2.position.x = -1.32; s2.rotation.y = -Math.PI / 2; g.add(s2); }
+    else { b(col, 2.6, 0.9, len, 0, 1.45, 0); b(0xfafafa, 0.15, 1.6, len, -1.25, 2.7, 0); b(0xfafafa, 0.15, 1.6, len, 1.25, 2.7, 0); const roof = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, len, 14, 1, true, -Math.PI / 2, Math.PI), new THREE.MeshPhongMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.35, shininess: 120, side: THREE.DoubleSide, depthWrite: false })); roof.rotation.x = Math.PI / 2; roof.position.y = 3.4; g.add(roof);
+      for (let z = -len / 2 + 1.6; z < len / 2 - 1; z += 2) [-0.7, 0.7].forEach(x => { b(0xd84315, 0.8, 0.5, 0.8, x, 2.15, z); b(0xd84315, 0.8, 0.8, 0.15, x, 2.6, z - 0.35); }); }
+    return g; };
+  const G = new THREE.Group(), cars = [mk(9, 0x2e7d32, true), mk(10, 0x1565c0), mk(10, 0xad1457)]; cars.forEach(c => G.add(c)); TG19.add(G); return { G, cars, len: [9, 10, 10] };
+}
+// ---------- starting / riding / leaving ----------
+function startTour22(k, free) {
+  const T = TOURS22.find(t => t.k === k); if (!T || !player) return;
+  if (V11.ride) { toast('🐉 드래곤에서 내려서 기차를 타요'); return; } if (typeof CRU21 !== 'undefined' && CRU21.on) { toast('🛳️ 크루즈에서 내려서 기차를 타요'); return; }
+  if (!free) { if (!pay(TOUR_PRICE22)) { needMore(TOUR_PRICE22); return; } saveBag(); renderWallet(); }
+  if (V19.drv && typeof endDrive19 === 'function') endDrive19(); if (typeof ovClose19 === 'function') ovClose19(); endTour22(true);
+  const A = tourPath22(T); if (A.S.length < 2) { toast('기차 길을 못 찾았어요'); return; }
+  const [x, y, z] = pathAt22(A, 0); if (state.loc !== 'travel') goTo('travel', TRV.x + x, TRV.z + z); else { player.position.set(TRV.x + x, y, TRV.z + z); state.y = y; }
+  screenFlash('rgba(255,255,255,1)', 0.6, 500); TRN22.track = buildTrack22(A); TRN22.tr = trainModel22(); TRN22.on = { T, A, d: 34, v: 0, next: 1, wait: 3, done: false };
+  TRN22.fast = false; trainHud22(true); beep([392, 523, 659, 784], 0.14); toast(`🚂 ${T.e} ${T.n} 관광기차 출발! 첫 역은 ${A.S[0].e} ${A.S[0].n} · 🔭 망원경, 📖 책, 🎵 음악, 📔 일기도 즐겨요`); sendPresence(true);
+}
+function endTour22(silent, home) {
+  const O = TRN22.on; TRN22.on = null; if (TRN22.track) { TG19.remove(TRN22.track); TRN22.track.traverse(o => { if (o.geometry) o.geometry.dispose(); }); TRN22.track = null; } if (TRN22.tr) { TG19.remove(TRN22.tr.G); TRN22.tr = null; } trainHud22(false);
+  if (!O || silent || !player) return; posePerson20 && posePerson20(player, 'stand');
+  if (home) { const x = TPARK19.x + 18, z = TPARK19.z + 22; goTo('travel', x, z); state.y = hT19(x, z); toast('🧳 여행사로 돌아왔어요! 다음 여행도 기대돼요'); return; }
+  const [x, , z] = pathAt22(O.A, O.d), [x2, , z2] = pathAt22(O.A, O.d + 3), dx = x2 - x, dz = z2 - z, l = Math.hypot(dx, dz) || 1;
+  let px = TRV.x + x - dz / l * 5, pz = TRV.z + z + dx / l * 5; if (hT19(px, pz) < -1) { px = TRV.x + x + dz / l * 5; pz = TRV.z + z - dx / l * 5; } player.position.set(px, 0, pz); state.y = Math.max(hT19(px, pz), 0); state.vy = 0; toast('🚪 기차에서 내렸어요! 주변을 구경해요'); sendPresence(true);
+}
+function trainPhys22(dt) {
+  const O = TRN22.on, A = O.A, top = TRN22.fast ? 150 : 42;
+  if (O.wait > 0) { O.wait -= dt; O.v = 0; }
+  else if (!O.done) { const target = A.stopS[O.next], left = target - O.d, want = Math.min(top, Math.max(2.5, Math.sqrt(Math.max(0, left)) * 2.2)); O.v += Math.max(-14 * dt, Math.min(6 * dt, want - O.v)); O.d = Math.min(target, O.d + O.v * dt);
+    if (O.d >= target - 0.3) { const S = A.S[O.next]; O.next++; O.v = 0; beep([659, 523, 392], 0.18, 'sine'); const first = (S.fact.match(/^[^.!?]*[.!?]/) || [S.fact.slice(0, 80)])[0];
+      if (O.next >= A.S.length) { O.done = true; toast(`🏁 종착역 ${S.e} ${S.n}! 여행 끝~ 🚪 내리기 또는 🧳 여행사로 돌아가기를 눌러요`); confetti(player.position.clone()); }
+      else { O.wait = 9; toast(`🚉 ${S.e} ${S.n} 역이에요! (${O.next}/${A.S.length}) ${first}`); } } }
+  // place the cars along the track and the player in the first glass car
+  const T = TRN22.tr; let off = 0; T.cars.forEach((c, i) => { const L = T.len[i], f = pathAt22(A, O.d - off), b = pathAt22(A, O.d - off - L); c.position.set(TRV.x + (f[0] + b[0]) / 2, (f[1] + b[1]) / 2 - 0.3, TRV.z + (f[2] + b[2]) / 2); c.lookAt(TRV.x + f[0], (f[1] - 0.3), TRV.z + f[2]); off += L + 0.8; });
+  const C = T.cars[1], yaw = Math.atan2(C.getWorldDirection(new THREE.Vector3()).x, C.getWorldDirection(new THREE.Vector3()).z); player.position.set(C.position.x, 0, C.position.z); state.y = C.position.y + 1.85; state.vy = 0; state.ground = state.y; player.rotation.y = yaw;
+  if (TRN22.hud) { const S = A.S[Math.min(O.next, A.S.length - 1)]; TRN22.hud.firstChild.textContent = O.done ? `🏁 ${O.T.e} ${O.T.n} 여행 끝!` : `🚂 ${O.T.e} ${O.T.n} · ${O.wait > 0 ? '정차 중' : `${Math.round(O.v * 3.6)}km/h`} · 다음 역 ${S.e} ${S.n} (${O.next + 1}/${A.S.length})`; }
+  return true;
+}
+v9Physics = (_v => function (dt) { if (TRN22.on && state.loc === 'travel') { try { return trainPhys22(Math.min(dt, 0.1)); } catch (e) { console.error('v22 train', e); endTour22(true); } } return _v(dt); })(v9Physics);
+physicsY = (_py => function (dt) { if (TRN22.on && state.loc === 'travel') return; return _py(dt); })(physicsY);
+seaCamMul = (_m => function () { const m = _m(); return TRN22.on ? m * 2.4 : m; })(seaCamMul);
+afterMyAnim = (_a => function (dt, t) { _a(dt, t); if (TRN22.on && typeof posePerson20 === 'function') posePerson20(player, 'sit'); })(afterMyAnim);
+placeAction = (_pa => function () { if (TRN22.on) return null; if (state.loc === 'travel' && player && AG22.x !== undefined && Math.hypot(player.position.x - AG22.x, player.position.z - AG22.z) < 6) return { t: '🧳 세계 여행사', f: openAgency22 }; return _pa(); })(placeAction);
+goTo = (_g => function (loc) { if (TRN22.on && loc !== 'travel') endTour22(true); return _g.apply(this, arguments); })(goTo);
+function trainHud22(on) {
+  if (!on) { if (TRN22.hud) TRN22.hud.hidden = true; return; }
+  if (!TRN22.hud) { const d = document.createElement('div'); d.id = 'v22Trn'; d.style.cssText = 'position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:10px;z-index:40;max-width:96vw;box-sizing:border-box;background:rgba(20,30,50,.78);color:#fff;border-radius:16px;padding:8px 10px;text-align:center;font-size:14px';
+    const t = document.createElement('div'); t.style.cssText = 'margin-bottom:6px;font-weight:bold'; d.append(t); const row = document.createElement('div'); row.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;justify-content:center'; d.append(row);
+    const B = (txt, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = txt; b.style.cssText = 'padding:6px 9px;font-size:14px'; b.onclick = f; row.append(b); return b; };
+    B('🔭 망원경', () => { V19.scope = +($('v19Zoom') && $('v19Zoom').value) || 8; $('v19Scope').hidden = false; document.body.classList.add('v19scope'); V19.scopeHit = null; $('v19ScopeGo').hidden = true; toast('🔭 화면을 끌어서 둘러봐요. 기차 밖 풍경이 크게 보여요'); });
+    B('📖 책', openBooks22); B('🎵 음악', () => typeof openRadio20 === 'function' && openRadio20()); B('📔 일기', () => openWrite22('diary')); B('📝 노트', () => openWrite22('note')); B('🎨 그림', () => openDraw22()); B('📷 사진', snapPhoto22); B('🛒 매점', openTrainShop22);
+    TRN22.fastB = B('⏩ 빠르게', () => { TRN22.fast = !TRN22.fast; TRN22.fastB.textContent = TRN22.fast ? '🐢 보통 속도' : '⏩ 빠르게'; }); B('🚪 내리기', () => endTour22()); B('🧳 여행사로', () => endTour22(false, true));
+    document.body.append(d); TRN22.hud = d; }
+  TRN22.hud.hidden = false; if (TRN22.fastB) TRN22.fastB.textContent = '⏩ 빠르게';
+}
+// ---------- the travel agency (next to the station parking) ----------
+const AG22 = {};
+function buildAgency22() {
+  if (AG22.G || typeof TPARK19 === 'undefined') return; const x = TPARK19.x + 18, z = TPARK19.z + 26, y = hT19(x, z), G = new THREE.Group(); G.position.set(x, y, z); TG19.add(G); AG22.x = x; AG22.z = z + 4.2; AG22.G = G;
+  const b = (c, w, h, d, px, py, pz) => { const o = new THREE.Mesh(unitBox, M9(c)); o.scale.set(w, h, d); o.position.set(px, py, pz); o.castShadow = true; G.add(o); };
+  b(0xfff3e0, 9, 4.2, 6, 0, 2.1, 0); b(0x00897b, 9.6, 0.5, 6.6, 0, 4.45, 0); b(0x80deea, 3, 2, 0.1, -2, 2, 3.02); b(0x6d4c41, 1.4, 2.6, 0.1, 2.3, 1.3, 3.02);
+  const s = sign('🧳 세계 여행사 · 관광기차', '#00897b', '#fff', 7.5, 1.3); s.position.set(0, 5.4, 3.0); G.add(s); const gl = emojiSprite('🌍', 2.2); gl.position.set(0, 7.2, 0); G.add(gl);
+  TR19.cols.push({ x, z, hw: 4.6, hd: 3.2, rot: 0, y0: y - 1, y1: y + 5 });
+}
+travelFrame19 = (_f => function (dt, T, now) { const r = _f.apply(this, arguments); try { if (!AG22.G && TR19.built) buildAgency22(); } catch (e) { if (!AG22.err) { AG22.err = 1; console.error('v22 agency', e); } } return r; })(travelFrame19);
+function openAgency22() {
+  ov19('🧳 세계 여행사', `대륙마다 유명한 곳을 관광기차로 돌아봐요! 표 한 장 ${fmtWon(TOUR_PRICE22)}. 기차 안에서 🔭 망원경·📖 책·🎵 음악·📔 일기·📝 노트·🎨 그림·📷 사진을 즐길 수 있어요. 매점에서 일기장·노트·책·카메라도 팔아요.`, box => {
+    TOURS22.forEach(T => { const names = T.stops.map(s => { const I = stopInfo22(s); return I ? I.n : ''; }).filter(Boolean); box.append(itemBtn(T.e, `${T.n} 관광기차`, `${names.length}개 역: ${names.slice(0, 4).join(' · ')}${names.length > 4 ? ' …' : ''}`, () => startTour22(T.k))); });
+    box.append(itemBtn('📔', '내 일기장·노트·사진 보기', '언제 어디서든 펼쳐 봐요', () => openJournal22()));
+  }, true);
+}
+// ---------- the train kiosk ----------
+function tr22() { const b = myBag(); b.tr22 = b.tr22 && typeof b.tr22 === 'object' ? b.tr22 : {}; b.tr22.books = Array.isArray(b.tr22.books) ? b.tr22.books : []; return b.tr22; }
+cleanBag = (_cb => function (v) { const b = _cb(v); if (v && v.tr22 && typeof v.tr22 === 'object') { const t = v.tr22; b.tr22 = { diary: t.diary ? 1 : 0, note: t.note ? 1 : 0, cam: t.cam ? 1 : 0, books: Array.isArray(t.books) ? t.books.filter(k => BOOKS22[k]).slice(0, 10) : [] }; } return b; })(cleanBag);
+const SHOP22 = [['diary', '📔', '일기장', 20000, '날짜·시간과 함께 영원히 저장돼요'], ['note', '📝', '노트', 10000, '배운 것, 하고 싶은 것을 적어요'], ['cam', '📷', '카메라', 300000, '찍은 사진을 일기·노트에 붙여요'], ['lunch', '🍱', '기차 도시락', 8000, '냠냠! 힘 +10']];
+function openTrainShop22() {
+  ov19('🛒 기차 매점', '기차 여행에 필요한 것들을 팔아요', box => {
+    const t = tr22(); SHOP22.forEach(([k, e, n, p, sub]) => { const own = k !== 'lunch' && t[k]; box.append(itemBtn(e, own ? `${n} (갖고 있어요)` : n, own ? '✔️ 이미 있어요' : `${fmtWon(p)} · ${sub}`, () => { if (own) return; if (!pay(p)) { needMore(p); return; } if (k === 'lunch') { const r = tr19(); r.pw = Math.min(100, (r.pw || 60) + 10); toast('🍱 기차 도시락 냠냠! 힘 +10'); } else { t[k] = 1; toast(`🎉 ${e} ${n}을(를) 샀어요!`); } saveBag(); renderWallet(); beep([660, 880], 0.08); openTrainShop22(); })); });
+    Object.entries(BOOKS22).forEach(([k, B]) => { const own = t.books.includes(k); box.append(itemBtn(B.e, own ? `${B.n} (갖고 있어요)` : `${B.n}`, own ? '📖 책 버튼에서 읽어요' : `${fmtWon(5000)} · 책`, () => { if (own) { openBook22(k); return; } if (!pay(5000)) { needMore(5000); return; } t.books.push(k); saveBag(); renderWallet(); toast(`📚 ${B.n}을(를) 샀어요!`); openTrainShop22(); })); });
+  }, true);
+}
+// ---------- books ----------
+const BOOKS22 = {
+  won: { e: '🏛️', n: '세계 유적지 이야기', pages: () => WON19.filter(W => W.fact && W.n && W.id !== 'hood22').map(W => `${W.e} ${W.n}\n\n${W.fact}`) },
+  star: { e: '⭐', n: '별자리 이야기', pages: () => ['⭐ 별자리는 옛날 사람들이 밝은 별을 선으로 이어 그림을 그린 거예요. 지금은 하늘 전체를 88개 별자리로 나눠요. 이 게임의 밤하늘은 진짜 별 위치로 그렸어요!', '🏹 오리온자리: 겨울 밤 남쪽 하늘의 사냥꾼이에요. 허리띠의 별 세 개가 나란히 있어요. 왼쪽 어깨의 빨간 별 베텔게우스는 아주 늙은 별이라 언젠가 폭발할 거래요.', '🥄 북두칠성: 큰곰자리의 꼬리와 엉덩이예요. 국자 끝 두 별을 이어 5배 가면 북극성이 있어요. 길 잃은 사람들은 북극성으로 북쪽을 찾았어요.', '👸 카시오페이아자리: W 모양! 북두칠성 반대쪽에 있어서 함께 북극성을 찾을 때 써요.', '🌌 견우와 직녀: 독수리자리의 견우성과 거문고자리의 직녀성은 은하수를 사이에 두고 떨어져 있어요. 칠월 칠석에 까치와 까마귀가 다리를 놓아 만난대요.', '✝️ 남십자자리: 남반구에서만 잘 보이는 작은 십자가예요. 호주·뉴질랜드 국기에도 있어요. 오세아니아에 가서 밤하늘을 봐요!', '🦂 전갈자리: 여름 남쪽 하늘의 전갈이에요. 붉은 심장 별 안타레스는 태양보다 700배나 커요.', '🪐 행성: 별처럼 보이지만 반짝이지 않고 날마다 조금씩 자리를 옮겨요. 이 게임에서는 크게 그려서 목성 줄무늬와 토성 고리가 보여요.', '☄️ 핼리 혜성: 76년에 한 번 지구 근처에 오는 혜성이에요. 지난번은 1986년, 다음은 2061년! 게임에서는 밤마다 한 번 날아가요.'] },
+  train: { e: '🚂', n: '기차 이야기', pages: () => ['🚂 세계 첫 증기 기관차 철도는 1825년 영국에서 달렸어요. 석탄을 때서 물을 끓이고, 그 김(증기)의 힘으로 바퀴를 돌렸어요.', '🚄 우리나라 KTX는 시속 300km로 달려요. 서울에서 부산까지 2시간 반이면 가요!', '🧲 자기부상열차는 자석의 힘으로 선로 위에 떠서 달려요. 중국 상하이 자기부상열차는 시속 430km!', '🏔️ 스위스의 산악 열차는 톱니바퀴로 아주 가파른 산도 올라가요.', '🌏 시베리아 횡단 철도는 모스크바에서 블라디보스토크까지 9,288km! 일주일 동안 달려요.'] },
+  earth: { e: '🌍', n: '지구 여행 이야기', pages: () => ['🌍 지구에는 대륙이 7개 있어요: 아시아, 아프리카, 북아메리카, 남아메리카, 남극, 유럽, 오세아니아.', '🏔️ 가장 높은 산은 에베레스트(8,849m), 가장 긴 강은 나일강(약 6,650km), 가장 큰 사막은 남극(눈이 거의 안 와서 사막이래요!).', '💧 바이칼 호수(러시아)는 세계에서 가장 깊은 호수(1,642m)예요. 지구 민물의 20%가 여기 있대요.', '🌊 가장 넓은 바다는 태평양이에요. 지구의 모든 땅을 합친 것보다 넓어요!', '🐧 남극에는 사람이 살지 않지만 과학자들이 기지에서 연구해요. 우리나라 세종기지와 장보고기지도 있어요.'] },
+};
+function openBooks22() { const t = tr22(); if (!t.books.length) { toast('📚 책이 없어요! 🛒 매점에서 사요 (5천원)'); openTrainShop22(); return; } ov19('📖 내 책', '읽고 싶은 책을 골라요', box => t.books.forEach(k => box.append(itemBtn(BOOKS22[k].e, BOOKS22[k].n, `${BOOKS22[k].pages().length}쪽`, () => openBook22(k))))); }
+function openBook22(k, pg) {
+  const B = BOOKS22[k], P = B.pages(); pg = Math.max(0, Math.min(P.length - 1, pg || 0));
+  ov19(`${B.e} ${B.n}`, `${pg + 1} / ${P.length} 쪽`, box => { const p = document.createElement('div'); p.style.cssText = 'grid-column:1/-1;white-space:pre-wrap;text-align:left;font-size:16px;line-height:1.6;background:#fffdf5;border-radius:10px;padding:12px'; p.textContent = P[pg]; box.append(p);
+    const nav = document.createElement('div'); nav.style.cssText = 'grid-column:1/-1;display:flex;gap:8px;justify-content:center'; [['◀ 앞쪽', pg - 1], ['다음 쪽 ▶', pg + 1]].forEach(([t, n]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.disabled = n < 0 || n >= P.length; b.onclick = () => { beep([700], 0.03); openBook22(k, n); }; nav.append(b); }); box.append(nav); }, true);
+}
+// ---------- journal: diary, notes, photos, drawings ----------
+const JOUR22 = { list: [], mem: null, sub: null, shot: false };
+function jourLoad22() { if (!pf) return; if (JOUR22.mem !== pf.id) { JOUR22.mem = pf.id; try { JOUR22.list = JSON.parse(localStorage.getItem('fam-jour22-' + pf.id) || '[]') || []; } catch (e) { JOUR22.list = []; } if (JOUR22.sub && JOUR22.sub.call) JOUR22.sub(); JOUR22.sub = null; }
+  if (db && !JOUR22.sub) { try { JOUR22.sub = db.doc('journal22/' + pf.id).onSnapshot(s => { if (!s.exists) return; const d = s.data(); if (d && Array.isArray(d.list) && (d.at || 0) >= (JOUR22.at || 0)) { JOUR22.list = d.list; JOUR22.at = d.at; try { localStorage.setItem('fam-jour22-' + pf.id, JSON.stringify(JOUR22.list)); } catch (e) {} } }); } catch (e) { JOUR22.sub = () => {}; } } }
+setInterval(jourLoad22, 3000);
+function jourSave22() { jourLoad22(); JOUR22.at = Date.now(); try { localStorage.setItem('fam-jour22-' + pf.id, JSON.stringify(JOUR22.list)); } catch (e) {} if (db) db.doc('journal22/' + pf.id).set({ list: JOUR22.list, at: JOUR22.at }).catch(() => toast('⚠️ 저장이 잘 안 됐어요. 인터넷을 확인해 줘요')); }
+function fmtDT22(t) { const d = new Date(t), h = d.getHours(); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]}) ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; }
+function where22() { if (TRN22.on) { const O = TRN22.on, S = O.A.S[Math.max(0, O.next - 1)]; return `🚂 ${O.T.n} 관광기차 · ${S.n} 근처`; } if (state.loc === 'travel' && player) { const C = placeOf20(player.position.x - TRV.x, player.position.z - TRV.z); return C ? `${C[1]} ${C[0]}` : '🌍 여행섬'; } return '🏝️ 보물섬'; }
+function addEntry22(e) { jourLoad22(); e.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); e.t = Date.now(); e.where = where22(); JOUR22.list.unshift(e); if (JOUR22.list.length > 400) JOUR22.list.length = 400; jourSave22(); return e; }
+function snapPhoto22() { if (!tr22().cam) { toast('📷 카메라가 필요해요! 🛒 기차 매점에서 사요'); return; } JOUR22.shot = true; }
+GFX.render = (_r => function () { const r = _r.apply(this, arguments); if (JOUR22.shot) { JOUR22.shot = false; try { const src = renderer.domElement, w = 480, h = Math.round(w * src.height / src.width), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0, w, h); const img = c.toDataURL('image/jpeg', 0.62); addEntry22({ k: 'photo', title: '📷 사진', img }); screenFlash('rgba(255,255,255,1)', 0.9, 220); beep([1800, 1200], 0.04, 'square'); toast(`📷 찰칵! 사진을 저장했어요 (${fmtDT22(Date.now())}). 일기·노트에 붙일 수 있어요`); } catch (e) { toast('사진을 못 찍었어요'); } } return r; })(GFX.render);
+function openWrite22(k, edit, draft) {
+  const t = tr22(), isD = k === 'diary'; if (!t[k]) { toast(isD ? '📔 일기장이 필요해요! 🛒 기차 매점에서 사요 (2만원)' : '📝 노트가 필요해요! 🛒 기차 매점에서 사요 (1만원)'); if (TRN22.on) openTrainShop22(); return; }
+  jourLoad22(); const pre = draft || edit, att = new Set(pre ? pre.att || [] : []);
+  ov19(isD ? '📔 일기 쓰기' : '📝 노트 쓰기', `저장하면 지금 날짜와 시간이 같이 적혀요 · ${where22()}`, box => {
+    const w = document.createElement('div'); w.style.cssText = 'grid-column:1/-1;display:flex;flex-direction:column;gap:8px';
+    const ti = document.createElement('input'); ti.type = 'text'; ti.maxLength = 40; ti.placeholder = isD ? '오늘의 제목' : '노트 제목'; ti.value = pre ? pre.title || '' : ''; ti.style.cssText = 'padding:8px;border-radius:8px;border:1px solid #bbb;font-size:16px';
+    const ta = document.createElement('textarea'); ta.rows = 8; ta.maxLength = 3000; ta.placeholder = isD ? '오늘 무엇을 보고, 무엇을 느꼈나요?' : '기억하고 싶은 것을 적어요'; ta.value = pre ? pre.text || '' : ''; ta.style.cssText = 'padding:8px;border-radius:8px;border:1px solid #bbb;font-size:16px;resize:vertical';
+    const lab = document.createElement('p'); lab.className = 'v19-h4'; lab.textContent = '📎 사진·그림 붙이기 (눌러서 고르기)'; const th = document.createElement('div'); th.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding-bottom:4px';
+    const imgs = JOUR22.list.filter(e => e.img).slice(0, 24); if (!imgs.length) { const n = document.createElement('span'); n.textContent = '아직 사진·그림이 없어요 (📷 사진, 🎨 그림으로 만들어요)'; n.style.fontSize = '13px'; th.append(n); }
+    imgs.forEach(e => { const im = document.createElement('img'); im.src = e.img; im.style.cssText = `height:64px;border-radius:6px;cursor:pointer;border:3px solid ${att.has(e.id) ? '#ff9800' : 'transparent'}`; im.onclick = () => { if (att.has(e.id)) att.delete(e.id); else att.add(e.id); im.style.borderColor = att.has(e.id) ? '#ff9800' : 'transparent'; }; th.append(im); });
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap';
+    const sv = document.createElement('button'); sv.type = 'button'; sv.className = 'chip'; sv.textContent = '💾 저장하기'; sv.onclick = () => { const text = ta.value.trim(), title = ti.value.trim(); if (!text && !title && !att.size) { toast('한 줄이라도 써 줘요 ✍️'); return; } if (edit) { const E = JOUR22.list.find(x => x.id === edit.id); if (E) { Object.assign(E, { title, text, att: [...att], et: Date.now() }); jourSave22(); } } else addEntry22({ k, title: title || (isD ? '오늘의 일기' : '노트'), text, att: [...att] }); ovClose19(); beep([523, 659, 784], 0.08); toast(`💾 저장했어요! ${fmtDT22(Date.now())} · 📔 일기장에서 언제든 펼쳐 봐요`); };
+    const dr = document.createElement('button'); dr.type = 'button'; dr.className = 'chip'; dr.textContent = '🎨 그림 그려서 붙이기'; dr.onclick = () => { const d2 = { title: ti.value, text: ta.value, att: [...att] }; openDraw22(e => { d2.att.push(e.id); openWrite22(k, edit, d2); }); };
+    row.append(sv, dr); w.append(ti, ta, lab, th, row); box.append(w);
+  }, true);
+}
+function openDraw22(after) {
+  ov19('🎨 그림 그리기', '손가락이나 마우스로 그려요', box => {
+    const w = document.createElement('div'); w.style.cssText = 'grid-column:1/-1;display:flex;flex-direction:column;gap:8px;align-items:center';
+    const c = document.createElement('canvas'); c.width = 480; c.height = 360; c.style.cssText = 'width:100%;max-width:480px;background:#fff;border-radius:10px;border:2px solid #ddd;touch-action:none'; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 360); g.lineCap = g.lineJoin = 'round';
+    let col = '#222', sz = 6, last = null; const pos = ev => { const r = c.getBoundingClientRect(); return [(ev.clientX - r.left) * 480 / r.width, (ev.clientY - r.top) * 360 / r.height]; };
+    c.onpointerdown = ev => { c.setPointerCapture(ev.pointerId); last = pos(ev); g.fillStyle = col; g.beginPath(); g.arc(last[0], last[1], sz / 2, 0, 7); g.fill(); ev.preventDefault(); };
+    c.onpointermove = ev => { if (!last) return; const p = pos(ev); g.strokeStyle = col; g.lineWidth = sz; g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; ev.preventDefault(); };
+    c.onpointerup = c.onpointercancel = () => { last = null; };
+    const pal = document.createElement('div'); pal.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:center';
+    ['#222', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#ff80ab', '#795548', '#fff'].forEach(cc => { const b = document.createElement('button'); b.type = 'button'; b.style.cssText = `width:30px;height:30px;border-radius:50%;border:2px solid #999;background:${cc}`; b.title = cc === '#fff' ? '지우개' : '색'; b.onclick = () => { col = cc; }; pal.append(b); });
+    [['가는 붓', 3], ['보통 붓', 6], ['굵은 붓', 14]].forEach(([t, s]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.onclick = () => { sz = s; }; pal.append(b); });
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px';
+    const cl = document.createElement('button'); cl.type = 'button'; cl.className = 'chip'; cl.textContent = '🧽 다 지우기'; cl.onclick = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 360); };
+    const sv = document.createElement('button'); sv.type = 'button'; sv.className = 'chip'; sv.textContent = '💾 그림 저장'; sv.onclick = () => { const e = addEntry22({ k: 'draw', title: '🎨 그림', img: c.toDataURL('image/jpeg', 0.7) }); beep([523, 784], 0.08); toast(`🎨 그림을 저장했어요! ${fmtDT22(e.t)}`); if (after) after(e); else ovClose19(); };
+    row.append(cl, sv); w.append(c, pal, row); box.append(w);
+  }, true);
+}
+function openJournal22(tab) {
+  jourLoad22(); tab = tab || 'diary'; const TABS = [['diary', '📔 일기'], ['note', '📝 노트'], ['photo', '📷 사진'], ['draw', '🎨 그림']];
+  ov19('📔 내 일기장·노트·사진', `${pf ? famName(pf.id) : ''}의 기록 ${JOUR22.list.length}개 · 영원히 저장돼요`, box => {
+    const w = document.createElement('div'); w.style.cssText = 'grid-column:1/-1;display:flex;flex-direction:column;gap:8px';
+    const tb = document.createElement('div'); tb.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:center'; TABS.forEach(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = n + (k === tab ? ' ✔️' : ''); b.onclick = () => openJournal22(k); tb.append(b); }); w.append(tb);
+    const nw = document.createElement('div'); nw.style.cssText = 'display:flex;gap:6px;justify-content:center;flex-wrap:wrap'; [['✍️ 새 일기', () => openWrite22('diary')], ['📝 새 노트', () => openWrite22('note')], ['🎨 그림 그리기', () => openDraw22()], ['📷 사진 찍기', () => { ovClose19(); setTimeout(snapPhoto22, 150); }]].forEach(([t, f]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.onclick = f; nw.append(b); }); w.append(nw);
+    const L = JOUR22.list.filter(e => e.k === tab); if (!L.length) { const p = document.createElement('p'); p.textContent = '아직 없어요. 위 버튼으로 첫 기록을 남겨요!'; p.style.textAlign = 'center'; w.append(p); }
+    L.forEach(e => { const card = document.createElement('button'); card.type = 'button'; card.style.cssText = 'display:flex;gap:8px;align-items:center;text-align:left;background:#fffdf5;border:1px solid #e0d6c0;border-radius:10px;padding:8px;cursor:pointer;width:100%';
+      const im = e.img || (e.att && e.att.length && (JOUR22.list.find(x => x.id === e.att[0]) || {}).img); if (im) { const i = document.createElement('img'); i.src = im; i.style.cssText = 'height:52px;border-radius:6px'; card.append(i); }
+      const tx = document.createElement('div'); tx.innerHTML = ''; const b1 = document.createElement('b'); b1.textContent = e.title || ''; const s1 = document.createElement('div'); s1.style.cssText = 'font-size:12px;color:#777'; s1.textContent = `🕒 ${fmtDT22(e.t)} · ${e.where || ''}`; const s2 = document.createElement('div'); s2.style.cssText = 'font-size:13px;color:#444'; s2.textContent = (e.text || '').slice(0, 50); tx.append(b1, s1, s2); card.append(tx); card.onclick = () => readEntry22(e); w.append(card); });
+    box.append(w);
+  }, true);
+}
+function readEntry22(e) {
+  ov19(e.title || '기록', `🕒 ${fmtDT22(e.t)}${e.et ? ` (고친 때 ${fmtDT22(e.et)})` : ''} · ${e.where || ''}`, box => {
+    const w = document.createElement('div'); w.style.cssText = 'grid-column:1/-1;display:flex;flex-direction:column;gap:8px';
+    if (e.img) { const i = document.createElement('img'); i.src = e.img; i.style.cssText = 'width:100%;border-radius:10px'; w.append(i); }
+    if (e.text) { const p = document.createElement('div'); p.style.cssText = 'white-space:pre-wrap;text-align:left;font-size:16px;line-height:1.6;background:#fffdf5;border-radius:10px;padding:12px'; p.textContent = e.text; w.append(p); }
+    (e.att || []).forEach(id => { const x = JOUR22.list.find(q => q.id === id); if (x && x.img) { const i = document.createElement('img'); i.src = x.img; i.style.cssText = 'width:100%;border-radius:10px'; w.append(i); } });
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;justify-content:center'; const B = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.onclick = f; row.append(b); };
+    if (e.k === 'diary' || e.k === 'note') B('✏️ 고치기', () => openWrite22(e.k, e)); B('↩️ 목록', () => openJournal22(e.k)); B('🗑️ 지우기', () => askBuy('이 기록을 지울까요? 지우면 되돌릴 수 없어요', () => { JOUR22.list = JOUR22.list.filter(x => x.id !== e.id); jourSave22(); openJournal22(e.k); }));
+    w.append(row); box.append(w);
+  }, true);
+}
+// buttons: travel tool row + ✨ panel
+{ const cb = $('v19CampBtn'); if (cb) { const row = cb.parentElement; [['v22AgBtn', '🧳 여행사', () => openAgency22()], ['v22JrBtn', '📔 일기장', () => openJournal22()]].forEach(([id, t, f]) => { const b = document.createElement('button'); b.className = 'icon-btn'; b.id = id; b.textContent = t; b.onclick = f; row.append(b); }); } }
+setTimeout(() => { const p = $('gfxPanel'); if (!p || $('v22JrBtn2')) return; const b = document.createElement('button'); b.type = 'button'; b.id = 'v22JrBtn2'; b.className = 'chip'; b.textContent = '📔 내 일기장·노트·사진'; b.style.margin = '6px 4px'; b.onclick = () => { p.hidden = true; openJournal22(); }; p.append(b); }, 1600);
+
+// ======================= v22 ⑤ 룩소르 신전 · 호수/바다/산/강 이름 알림 · 산속 아늑한 동굴 (도롱뇽·박쥐·가끔 무서운 거인!) =======================
+// ---------- 🏛️ Luxor (Karnak / Luxor temple style): sphinx avenue, pylon gate, obelisks, giant statues, column hall ----------
+const LUXOR22 = { id: 'luxor', n: '룩소르 신전', e: '🏛️', rect: [26, -44, 44], m: 14, h: 22, build: buildLuxor22,
+  fact: '이집트 룩소르는 3,000년도 더 전에 "테베"라는 이름의 수도였어요. 나일강 동쪽에는 룩소르 신전과 카르나크 신전, 서쪽에는 왕들의 무덤이 모인 "왕가의 계곡"이 있어요. 투탕카멘 왕의 황금 가면도 여기 무덤에서 나왔어요! 카르나크 신전의 큰 기둥 방에는 어른 여러 명이 팔을 둘러야 할 만큼 굵은 기둥이 134개나 서 있어요. 입구 앞에는 스핑크스가 줄지어 선 "스핑크스 길"이 3km나 이어졌대요.' };
+(function addLuxor22() { WON19.push(LUXOR22); placeW20(LUXOR22); const W = LUXOR22; let s = 0, n = 0; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { s += baseH19(W.x + i * 10, W.z + j * 16); n++; } W.y = Math.max(1.5, s / n); FL19.no.push([W.x, W.z, 60]);
+  if (typeof JUMP20 !== 'undefined') JUMP20.push(['🏛️', '이집트 룩소르 신전', 32.64, 25.7]); })();
+function buildLuxor22(G, W) {
+  const gb = GB19(), col = (u, v, r, h) => { gb.geo('sand', new THREE.CylinderGeometry(r, r * 1.08, h, 12), u, h / 2, v); gb.geo('sand2', new THREE.CylinderGeometry(r * 1.5, r * 0.9, 1.6, 12), u, h + 0.8, v); const [x, z] = l2w19(W, u, v); TR19.cols.push({ x: x + TRV.x, z: z + TRV.z, r: r + 0.1, y0: W.y - 1, y1: W.y + h + 2 }); };
+  const box = (k, w, h, d, u, y, v, solid) => { gb.box(k, w, h, d, u, y, v); if (solid) { const [x, z] = l2w19(W, u, v); TR19.cols.push({ x: x + TRV.x, z: z + TRV.z, hw: w / 2, hd: d / 2, rot: W.rot, y0: W.y - 1, y1: W.y + y + h / 2 }); } };
+  gb.box('sand2', 52, 0.3, 88, 0, 0.15, 0);
+  // sphinx avenue (front, +v)
+  for (let v = 24; v <= 42; v += 3.6) [-5.5, 5.5].forEach(u => { box('sand', 1.4, 1.2, 3.2, u, 1.1, v, true); gb.box('sand2', 1.6, 0.5, 3.6, u, 0.25, v); gb.box('sand', 1.1, 1.2, 1.1, u, 2.1, v - 1.3); gb.box('gold', 1.2, 0.25, 0.9, u, 2.8, v - 1.3); });
+  // obelisks + seated giants in front of the pylon
+  [-4.2, 4.2].forEach(u => { gb.geo('stoneY', new THREE.CylinderGeometry(0.45, 0.85, 15, 4), u, 7.5, 21, Math.PI / 4); gb.geo('gold', new THREE.ConeGeometry(0.62, 1.4, 4), u, 15.7, 21, Math.PI / 4); const [x, z] = l2w19(W, u, 21); TR19.cols.push({ x: x + TRV.x, z: z + TRV.z, r: 0.9 }); });
+  [-11, 11].forEach(u => { box('sand', 3, 3, 3.4, u, 1.5, 20, true); gb.box('sand', 2.4, 4.2, 1.8, u, 5.1, 19.4); gb.box('sand', 1.8, 1.8, 1.6, u, 8.1, 19.6); gb.box('stoneY', 2.4, 1.2, 1.8, u, 9.4, 19.4); gb.box('sand2', 2.6, 1, 2.6, u, 3.4, 20.9); });
+  // the pylon gate (two great towers)
+  [-8.5, 8.5].forEach(u => { box('sand', 11, 16, 4.5, u, 8, 17, true); gb.box('sand2', 11.6, 1, 5, u, 16.5, 17); for (let k = 0; k < 3; k++) gb.box('dark', 1.6, 3, 0.1, u - 3 + k * 3, 9, 19.3); });
+  gb.box('sand2', 6, 2, 4.5, 0, 11, 17); gb.box('gold', 3, 0.8, 0.1, 0, 11, 19.3);
+  // courtyard with columns on both sides
+  for (let v = 0; v <= 13; v += 3.2) [-16, 16].forEach(u => col(u, v, 0.9, 8)); [-16, 16].forEach(u => gb.box('sand2', 1.8, 0.8, 15, u, 9, 6.4));
+  // the great column hall (fat papyrus columns), with lintels
+  for (let v = -40; v <= -8; v += 5.4) for (let u = -15; u <= 15; u += 6) { col(u, v, 1.35, 12); }
+  for (let v = -40; v <= -8; v += 5.4) gb.box('sand2', 34, 1, 1.6, 0, 13.4, v);
+  box('sand', 2, 10, 36, -21, 5, -24, true); box('sand', 2, 10, 36, 21, 5, -24, true); box('sand', 44, 10, 2, 0, 5, -43, true);
+  // small statue of a ram and a sacred lake
+  gb.geo('stoneY', new THREE.SphereGeometry(1.2, 10, 8), 0, 1.4, -2); const lake = new THREE.Mesh(new THREE.BoxGeometry(10, 0.1, 6), new THREE.MeshPhongMaterial({ color: 0x3a8fb7, shininess: 90 })); lake.position.set(-19, 0.32, 30); G.add(lake);
+  board19(G, W, 8, 30, 0); gb.build(G);
+}
+// ---------- 🏞️ place names: lakes, seas, mountains, rivers, mountain ranges (a big tag like the continent one) ----------
+const SEAS22 = [['태평양', -160, 25], ['태평양', -130, -25], ['태평양', 165, 15], ['대서양', -40, 35], ['대서양', -15, -25], ['인도양', 80, -20], ['북극해', -150, 78], ['북극해', 40, 80], ['남극해', 60, -62], ['남극해', -120, -65], ['지중해', 18, 35], ['흑해', 34, 43.3], ['홍해', 38, 20],
+  ['아라비아해', 63, 15], ['벵골만', 88, 15], ['남중국해', 114, 14], ['동중국해', 125, 29], ['황해 (서해)', 123.4, 35.6], ['동해', 131.6, 38.5], ['오호츠크해', 150, 54], ['베링해', -178, 58], ['북해', 3, 56], ['발트해', 19, 58], ['카리브해', -75, 15], ['멕시코만', -90, 25],
+  ['태즈먼해', 160, -38], ['산호해', 155, -17], ['허드슨만', -85, 60], ['노르웨이해', 5, 68], ['에게해', 25, 38.5], ['페르시아만', 51, 27], ['필리핀해', 133, 20], ['아드리아해', 15, 43]].map(([n, lo, la]) => { const [x, z] = LL20(lo + (lo > 129.5 && lo < 146 && la > 30 && la < 46 ? 1.3 : 0), la); return { n, x, z }; });
+const GFACT22 = { '바이칼 호': '세계에서 가장 깊고 오래된 호수 (1,642m) 🦭', '슈피리어 호': '세계에서 가장 넓은 민물 호수', '빅토리아 호': '아프리카에서 가장 큰 호수 · 나일강이 시작돼요', '탕가니카 호': '세계에서 두 번째로 깊은 호수', '아랄 해': '물이 줄어 거의 사라진 호수예요 😢', '석촌 호수': '서울 잠실의 호수', '스위스 레만 호': '알프스에 둘러싸인 초승달 호수',
+  '에베레스트산': '세계에서 가장 높은 산 (8,849m) 🏔️', '킬리만자로산': '아프리카에서 가장 높은 산 · 꼭대기에 눈!', '후지산': '일본에서 가장 높은 화산 (3,776m) 🗻', '백두산': '한반도에서 가장 높은 산 · 꼭대기에 천지', '한라산': '대한민국에서 가장 높은 산 (1,947m)', '몽블랑': '알프스에서 가장 높은 산 (4,806m)', '데날리': '북아메리카에서 가장 높은 산', '남산': 'N서울타워가 있는 서울의 산', '테이블 산': '꼭대기가 식탁처럼 평평해요', '아라라트산': '노아의 방주 전설이 있는 산', '마우나 로아 화산': '지구에서 가장 큰 화산 🌋',
+  '아마존 강': '물이 가장 많이 흐르는 강 🐊', '나일 강': '세계에서 가장 긴 강 (약 6,650km)', '한강': '서울 한가운데를 흐르는 강', '미시시피 강': '미국에서 가장 긴 강', '양쯔 강': '아시아에서 가장 긴 강', '메콩 강': '동남아시아 6개 나라를 지나는 강', '황허': '흙이 많아 누런 강',
+  '히말라야 산맥': '세계에서 가장 높은 산들이 모인 "지붕" 🏔️', '알프스 산맥': '유럽의 지붕 · 스키 천국 ⛷️', '안데스 산맥': '세계에서 가장 긴 산맥 (7,000km)', '로키 산맥': '북아메리카의 큰 산맥 · 곰과 사슴이 살아요',
+  '태평양': '가장 넓고 깊은 바다 (가장 깊은 곳 11km!) 🐋', '대서양': '두 번째로 넓은 바다 · 타이타닉이 잠든 바다', '인도양': '세 번째로 넓은 따뜻한 바다', '북극해': '얼음으로 덮인 가장 작은 바다 🐻‍❄️', '남극해': '남극을 둘러싼 차가운 바다 🐧', '지중해': '유럽·아프리카·아시아 사이의 바다', '흑해': '물이 짙어 보여서 "검은 바다"', '홍해': '물속 산호초가 아름다운 바다 🐠', '동해': '한반도 동쪽의 깊고 맑은 바다', '황해 (서해)': '갯벌이 넓고 물이 누런 바다', '카리브해': '해적 이야기의 무대 🏴‍☠️', '산호해': '그레이트 배리어 리프가 있는 바다' };
+const GT22 = { at: 0, key: '', seen: new Map() };
+function distSeg22(px, pz, P, w) { for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / L)); if (Math.hypot(px - ax - dx * t, pz - az - dz * t) < w) return true; } return false; }
+function geoName22(lx, lz) {
+  for (const P of PEAKS19) if (typeof P.n === 'string' && Math.hypot(lx - P.x, lz - P.z) < P.r * 0.8) return ['⛰️', P.n];
+  for (const L of LAKES19) if (Math.hypot(lx - L.x, lz - L.z) < L.r * 1.15) return [L.k === 'swamp' ? '🐊' : L.k === 'oasis' ? '🌴' : '🏞️', L.n];
+  for (const R of RIVERS19) if (R.name && R.name.length > 1 && !/개울/.test(R.name) && Math.abs(lx - R.P[0][0]) + Math.abs(lz - R.P[0][1]) < 6000 && distSeg22(lx, lz, R.P, R.w * 0.6 + 6)) return ['🌊', R.name];
+  for (const R of RANGES20) if (distSeg22(lx, lz, R.P, R.w * 0.75)) return ['🏔️', R.n];
+  if (sdf20(lx, lz) < -30) { let b = null, bd = 1e12; for (const S of SEAS22) { const d = (lx - S.x) ** 2 + (lz - S.z) ** 2; if (d < bd) { bd = d; b = S; } } if (b) return ['🌊', b.n]; }
+  return null;
+}
+function geoTagFrame22(now) {
+  if (!player || state.loc !== 'travel' || now < GT22.at) return; GT22.at = now + 600; const lx = player.position.x - TRV.x, lz = player.position.z - TRV.z, g = geoName22(lx, lz), key = g ? g[1] : '';
+  if (key === GT22.key) return; GT22.key = key; if (!g) return; const last = GT22.seen.get(key) || 0; if (now - last < 120000) return; GT22.seen.set(key, now);
+  let el = $('v22Geo'); if (!el) { el = document.createElement('div'); el.id = 'v22Geo'; el.style.cssText = 'position:fixed;left:50%;top:26%;z-index:40;pointer-events:none;text-align:center;font:clamp(28px,5.6vw,48px) Jua,sans-serif;color:#e3f6ff;text-shadow:0 3px 0 #0d47a1,0 0 16px rgba(0,0,0,.6);white-space:nowrap'; document.body.append(el); }
+  el.textContent = ''; const a = document.createElement('div'); a.textContent = `${g[0]} ${g[1]}`; el.append(a); const f = GFACT22[g[1]]; if (f) { const b = document.createElement('div'); b.textContent = f; b.style.cssText = 'font-size:.42em;color:#fffde7;text-shadow:0 2px 0 #0d47a1,0 0 10px rgba(0,0,0,.7)'; el.append(b); }
+  el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'v19area 4.2s ease forwards'; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 4300); beep([523, 784], 0.05, 'sine');
+}
+// ---------- 🕳️ cozy caves in the mountains (one may hide a giant!) ----------
+const CV22 = { cell: 520, map: new Map(), built: new Map(), in: null, vol: null, drip: 0 };
+const hash22 = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + (c || 0) * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; h = h ^ (h >>> 16); return (h >>> 0) / 4294967296; };
+function caveCell22(i, j) {
+  const key = i * 100000 + j; if (CV22.map.has(key)) return CV22.map.get(key); let C = null;
+  if (hash22(i, j, 1) < 0.9) for (let t = 0; t < 22 && !C; t++) {
+    const x = (i + 0.15 + hash22(i, j, 10 + t) * 0.7) * CV22.cell, z = (j + 0.15 + hash22(i, j, 40 + t) * 0.7) * CV22.cell; if (Math.abs(x) > TRV.w - 200 || Math.abs(z) > TRV.h - 200) continue;
+    if (sdf20(x, z) < 50) continue; const h = baseH19(x, z); if (h < 22 || h > 320) continue; const gx = (baseH19(x + 6, z) - baseH19(x - 6, z)) / 12, gz = (baseH19(x, z + 6) - baseH19(x, z - 6)) / 12, gr = Math.hypot(gx, gz); if (gr < 0.38 || gr > 2.2) continue;
+    if (roadAt19(x, z) || roadAt19(x - gx / gr * 20, z - gz / gr * 20)) continue; if (WON19.some(W => W.x !== undefined && Math.hypot(W.x - x, W.z - z) < 260)) continue; if (CAVE19 && Math.hypot(CAVE19.x - x, CAVE19.z - z) < 200) continue;
+    if (Math.hypot(TPARK19.x - TRV.x - x, TPARK19.z - TRV.z - z) < 200) continue;
+    const dir = Math.atan2(-gx, -gz); C = { i, j, x, z, F: h, dir, giant: hash22(i, j, 7) < 0.24, id: key };
+  }
+  CV22.map.set(key, C); return C;
+}
+function cavesNear22(lx, lz, r) { const c = CV22.cell, i0 = Math.floor((lx - r) / c), i1 = Math.floor((lx + r) / c), j0 = Math.floor((lz - r) / c), j1 = Math.floor((lz + r) / c), out = []; for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const C = caveCell22(i, j); if (C) out.push(C); } return out; }
+strH19 = (_s => function (lx, lz, h) {
+  const r = _s(lx, lz, h); if (r) return r; const c = CV22.cell, i = Math.floor(lx / c), j = Math.floor(lz / c), fx = lx - i * c, fz = lz - j * c;
+  const cand = [caveCell22(i, j)]; if (fx < 40) cand.push(caveCell22(i - 1, j)); if (fx > c - 40) cand.push(caveCell22(i + 1, j)); if (fz < 40) cand.push(caveCell22(i, j - 1)); if (fz > c - 40) cand.push(caveCell22(i, j + 1));
+  for (const C of cand) { if (!C) continue; const dx = lx - C.x, dz = lz - C.z; if (Math.abs(dx) > 36 || Math.abs(dz) > 36) continue; const d = Math.hypot(dx, dz);
+    if (d < 14.5) return C.F - h;
+    const ux = Math.sin(C.dir), uz = Math.cos(C.dir), t = dx * ux + dz * uz, s = Math.abs(-dx * uz + dz * ux);
+    if (d < 19 && t < 8) return (C.F - h) * (1 - smooth19((d - 14.5) / 4.5)); if (t > 8 && t < 30 && s < 6) { const k = (1 - smooth19((t - 11) / 19)) * (1 - smooth19((s - 3.5) / 2.5)); return (C.F - h) * k; } }
+  return 0;
+})(strH19);
+function caveMats22() { if (CV22.M) return CV22.M; CV22.M = { rock: new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: 0x1a140e, side: THREE.DoubleSide }), boul: new THREE.MeshLambertMaterial({ color: 0x8a7f72, flatShading: true }), floor: new THREE.MeshLambertMaterial({ color: 0x7a6a58, emissive: 0x1a120a }), rug: new THREE.MeshLambertMaterial({ color: 0xc0504d, emissive: 0x2a0d0a }), moss: new THREE.MeshLambertMaterial({ color: 0x5f9e4a, emissive: 0x0f1f08 }), mush: new THREE.MeshBasicMaterial({ color: 0x9cf6ff }), cry: new THREE.MeshPhongMaterial({ color: 0xb388ff, emissive: 0x5a2aa0, shininess: 120, transparent: true, opacity: 0.85 }), water: new THREE.MeshPhongMaterial({ color: 0x2f7ea8, emissive: 0x0a2a3a, shininess: 140, transparent: true, opacity: 0.85 }), wood: M9(0x8d6e63), hay: M9(0xe6c36a) }; return CV22.M; }
+function buildCave22(C) {
+  const M = caveMats22(), G = new THREE.Group(), y = C.F; G.position.set(TRV.x + C.x, y, TRV.z + C.z); G.rotation.y = C.dir; TG19.add(G); const R = 13;
+  // the rock dome with an opening toward the valley (+z in the group)
+  const geo = new THREE.SphereGeometry(R, 28, 12, Math.PI / 2 + 0.5, Math.PI * 2 - 1.0, 0, Math.PI / 2), p = geo.attributes.position; for (let k = 0; k < p.count; k++) { const x = p.getX(k), yy = p.getY(k), z = p.getZ(k), n = 1 + (fbm12(x * 0.15 + C.i, z * 0.15 + C.j, 2) - 0.5) * 0.28; p.setXYZ(k, x * n, yy * 0.72 * n, z * n); } const cc = new THREE.Color(), cl = []; for (let k = 0; k < p.count; k++) { const v = fbm12(p.getX(k) * 0.3 + 3, p.getZ(k) * 0.3 + p.getY(k) * 0.2, 2); cc.setHSL(0.08, 0.12, 0.3 + v * 0.22 + (p.getY(k) > 7 ? 0.05 : 0)); cl.push(cc.r, cc.g, cc.b); } geo.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); geo.computeVertexNormals();
+  const dome = new THREE.Mesh(geo, M.rock); dome.castShadow = true; G.add(dome);
+  const skg = new THREE.CylinderGeometry(R * 1.02, R * 1.25, 16, 28, 1, true, Math.PI / 2 + 0.5, Math.PI * 2 - 1.0); skg.setAttribute('color', new THREE.Float32BufferAttribute(new Array(skg.attributes.position.count * 3).fill(0.32), 3)); const sk = new THREE.Mesh(skg, M.rock); sk.position.y = -8; G.add(sk);
+  [-1, 1].forEach(sd => { const pil = new THREE.Mesh(new THREE.DodecahedronGeometry(2.6, 0), M.boul); pil.scale.set(1, 2.4, 1); pil.position.set(sd * 6.6, 2.5, 10.6); G.add(pil); }); for (let k = 0; k < 7; k++) { const a = Math.PI + (k - 3) * 0.55, bo = new THREE.Mesh(new THREE.DodecahedronGeometry(2.4 + hash22(C.i, C.j, 200 + k) * 2.2, 0), M.boul); bo.position.set(Math.sin(a) * 10, 6 + hash22(C.i, C.j, 210 + k) * 3, Math.cos(a) * 10); bo.rotation.set(k, k * 2, 0); G.add(bo); } const arch = new THREE.Mesh(new THREE.DodecahedronGeometry(3.4, 0), M.boul); arch.scale.set(2.4, 0.9, 1.2); arch.position.set(0, 8.4, 10.4); G.add(arch);
+  const fl = new THREE.Mesh(new THREE.CircleGeometry(12, 28), M.floor); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.03; G.add(fl);
+  // cozy things: rug, hay bed, lanterns, glowing mushrooms, crystals, a little pool with drips, moss
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(3, 20), M.rug); rug.rotation.x = -Math.PI / 2; rug.position.set(-2, 0.06, 0); G.add(rug);
+  const hay = new THREE.Mesh(new THREE.BoxGeometry(3, 0.6, 2), M.hay); hay.position.set(-6, 0.3, -5); G.add(hay); const pil2 = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), M9(0xfff3e0)); pil2.scale.set(1.4, 0.6, 1); pil2.position.set(-7, 0.75, -5); G.add(pil2);
+  [[-8, 3], [5, -8], [8, 4]].forEach(([u, v]) => { const g = glowSprite(0xffb74d, 2.6, 0.95); g.position.set(u, 2.4, v); G.add(g); const L = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.5, 6), M.wood); L.position.set(u, 2.1, v); G.add(L); });
+  for (let k = 0; k < 9; k++) { const a = hash22(C.i, C.j, 90 + k) * 6.28, r = 7 + hash22(C.i, C.j, 99 + k) * 3.5; if (Math.cos(a) > 0.75) continue; const m = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6, 0, 6.28, 0, Math.PI / 2), M.mush); m.position.set(Math.sin(a) * r, 0.25, Math.cos(a) * r - 0.5); G.add(m); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.25, 5), M9(0xeeeeee)); st.position.set(m.position.x, 0.12, m.position.z); G.add(st); }
+  for (let k = 0; k < 5; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.6 + k * 0.2, 5), M.cry); c.position.set(6.5 + (k % 3) * 0.5, 0.7, -3 + k * 0.6); c.rotation.z = (k - 2) * 0.2; G.add(c); }
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(2.2, 20), M.water); pool.rotation.x = -Math.PI / 2; pool.position.set(2.5, 0.08, -5); G.add(pool); const rip = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.32, 18), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); rip.rotation.x = -Math.PI / 2; rip.position.set(2.5, 0.1, -5); G.add(rip);
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 4), new THREE.MeshBasicMaterial({ color: 0xbfe9ff })); drop.position.set(2.5, 8.5, -5); G.add(drop);
+  for (let k = 0; k < 6; k++) { const a = k * 1.1 + 2, m = new THREE.Mesh(new THREE.SphereGeometry(1.1, 7, 5), M.moss); m.scale.set(1, 0.25, 1); m.position.set(Math.sin(a) * 10.5, 0.15, Math.cos(a) * 10.5); G.add(m); }
+  for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.4, r = 3 + (k % 3) * 2.5, st = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.8, 6), M.boul); st.rotation.x = Math.PI; st.position.set(Math.sin(a) * r, 8.6 - r * r * 0.03, Math.cos(a) * r - 1); G.add(st); }
+  // salamanders (cute, orange) and bats (hanging upside down)
+  const sal = []; for (let k = 0; k < 3; k++) { const s = lizard19({ c: [0xff8a3d, 0xffb74d, 0xff7aa8][k], c2: 0xfff1c1, L: 0.75 }); s.position.set(2.5 + Math.sin(k * 2) * 3, 0.05, -5 + Math.cos(k * 2) * 3); G.add(s); sal.push({ o: s, a: k * 2, sp: 0.25 + k * 0.08 }); }
+  const bats = []; for (let k = 0; k < 6; k++) { const b = bat19(); b.scale.setScalar(1.5); const a = k * 1.05, r = 3 + (k % 2) * 3; b.position.set(Math.sin(a) * r, 8.2 - r * r * 0.03, Math.cos(a) * r - 2); b.rotation.z = Math.PI; G.add(b); bats.push({ o: b, a, r, home: b.position.clone(), fly: 0 }); }
+  // the collision ring (the opening is left free)
+  const cols = []; for (let a = 0; a < 360; a += 12) { const ar = a * Math.PI / 180, rel = Math.atan2(Math.sin(ar), Math.cos(ar)); if (Math.abs(rel) < 0.62) continue; const u = Math.sin(ar) * 12.2, v = Math.cos(ar) * 12.2, c = Math.cos(C.dir), s = Math.sin(C.dir), wx = TRV.x + C.x + u * c + v * s, wz = TRV.z + C.z - u * s + v * c; const col = { x: wx, z: wz, r: 1.5, y0: y - 2, y1: y + 9 }; TR19.cols.push(col); cols.push(col); }
+  const B = { C, G, sal, bats, rip, drop, cols, dropT: 2, ripT: 0, giant: null };
+  if (C.giant) B.giant = giant22(G);
+  return B;
+}
+// the giant: big, mossy, sleepy... and grumpy when woken up
+function giant22(G) {
+  const g = new THREE.Group(), skin = M9(0x9aa57f), cloth = M9(0x6d4c2f), hair = M9(0x4e6b3a), add = (geo, m, x, y, z, par) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); (par || g).add(o); o.castShadow = true; return o; };
+  add(new THREE.CylinderGeometry(1.5, 1.8, 2.6, 12), cloth, 0, 2.4, 0); add(new THREE.SphereGeometry(1.7, 14, 10), skin, 0, 3.8, 0.1).scale.set(1, 0.9, 0.9);
+  const head = new THREE.Group(); head.position.set(0, 5.4, 0.2); g.add(head); add(new THREE.SphereGeometry(1.05, 14, 10), skin, 0, 0, 0, head); add(new THREE.SphereGeometry(0.32, 8, 6), M9(0xb07a5a), 0, -0.05, 1.0, head); add(new THREE.SphereGeometry(1.08, 12, 8, 0, 6.28, 0, 1.3), hair, 0, 0.12, -0.05, head);
+  [-1, 1].forEach(s => { add(new THREE.SphereGeometry(0.28, 8, 6), skin, s * 1.05, 0, 0, head); const e = add(new THREE.SphereGeometry(0.17, 8, 6), M9(0xffffff), s * 0.38, 0.25, 0.9, head); add(new THREE.SphereGeometry(0.08, 6, 4), M9(0x111111), 0, 0, 0.12, e); });
+  const lids = [-1, 1].map(s => add(new THREE.SphereGeometry(0.19, 8, 6, 0, 6.28, 0, 1.6), skin, s * 0.38, 0.27, 0.9, head));
+  const arms = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * 2.0, 4.4, 0); g.add(a); add(new THREE.CylinderGeometry(0.45, 0.5, 2.8, 10), skin, 0, -1.4, 0, a); add(new THREE.SphereGeometry(0.62, 10, 8), skin, 0, -2.9, 0, a); return a; });
+  [-0.8, 0.8].forEach(x => { add(new THREE.CylinderGeometry(0.55, 0.6, 1.8, 10), skin, x, 0.9, 0); add(new THREE.BoxGeometry(0.9, 0.4, 1.4), cloth, x, 0.2, 0.25); });
+  const zz = emojiSprite('💤', 1.6); zz.position.set(1.2, 6.8, 0); g.add(zz);
+  g.position.set(-3, 0, -8.5); g.rotation.y = 0.2; g.rotation.x = -0.18; G.add(g); return { g, head, arms, lids, zz, st: 'sleep', t: 0, near: 0, x: -3, z: -8.5 };
+}
+function caveFrame22(dt, now) {
+  if (!player || state.loc !== 'travel') return; const lx = player.position.x - TRV.x, lz = player.position.z - TRV.z;
+  if (!CV22.chk || now > CV22.chk) { CV22.chk = now + 900; for (const C of cavesNear22(lx, lz, 700)) if (!CV22.built.has(C.id) && Math.hypot(C.x - lx, C.z - lz) < 650) CV22.built.set(C.id, buildCave22(C)); for (const B of CV22.built.values()) B.G.visible = Math.hypot(B.C.x - lx, B.C.z - lz) < 900; }
+  let inside = null;
+  for (const B of CV22.built.values()) { if (!B.G.visible) continue; const C = B.C, dx = lx - C.x, dz = lz - C.z, c = Math.cos(C.dir), s = Math.sin(C.dir), u = dx * c - dz * s, v = dx * s + dz * c, d = Math.hypot(dx, dz); if (d > 40) continue; if (d < 11 && Math.abs(state.y - C.F) < 4) inside = B;
+    B.sal.forEach(S => { S.a += dt * S.sp; S.o.position.set(2.5 + Math.sin(S.a) * 3, 0.05, -5 + Math.cos(S.a) * 3); S.o.rotation.y = S.a + Math.PI / 2; });
+    const wake = d < 9; B.bats.forEach((b, k) => { if (wake && b.fly <= 0 && Math.random() < 0.004) b.fly = 4 + Math.random() * 3; if (b.fly > 0) { b.fly -= dt; const t = now / 600 + k; b.o.position.set(Math.sin(t) * 6, 5.5 + Math.sin(t * 2) * 1.2, Math.cos(t) * 6 - 1); b.o.rotation.set(0, t + Math.PI / 2, 0); b.o.children.forEach((w, i) => { if (w.isGroup || w.type === 'Object3D') w.rotation.z = Math.sin(now / 50) * (i % 2 ? 0.9 : -0.9); }); if (b.fly <= 0) { b.o.position.copy(b.home); b.o.rotation.set(0, 0, Math.PI); } } });
+    if (B === inside) { B.dropT -= dt; if (B.dropT < 0) { B.dropT = 3 + Math.random() * 6; B.drop.position.y = 8.5; B.dropping = true; } if (B.dropping) { B.drop.position.y -= dt * 9; if (B.drop.position.y < 0.1) { B.dropping = false; B.drop.position.y = 8.5; B.ripT = 1; drip22(); } } if (B.ripT > 0) { B.ripT -= dt; const k = 1 - B.ripT; B.rip.scale.setScalar(1 + k * 6); B.rip.material.opacity = B.ripT * 0.7; } }
+    if (B.giant) giantFrame22(B, dt, now, u, v, d, B === inside); }
+  if (inside !== CV22.in) { const was = CV22.in; CV22.in = inside; if (inside) { if (!CV22.told || now > CV22.told) { CV22.told = now + 60000; toast(inside.giant ? '🕳️ 쉿… 아늑한 동굴이에요. 그런데 안쪽에서 쿨쿨 코 고는 소리가… 💤 거인을 깨우지 마요!' : '🕳️ 아늑한 동굴에 들어왔어요. 똑… 똑… 물방울 소리. 🦎 도롱뇽과 🦇 박쥐가 살아요'); } quiet22(true); } else quiet22(false); }
+}
+function quiet22(on) { try { if (!master || !audio) return; const t = audio.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(on ? 0.32 : 0.8, t, 0.4); } catch (e) {} }
+function drip22() { try { if (!audio) return; const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; const f = 1300 + Math.random() * 700; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.45, t + 0.12); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.4); } catch (e) {} }
+const THROW22 = ['🤾 거인이 "누가 내 잠을 깨웠어!" 하고 휙~ 던졌어요! 부우우웅~', '🌪️ 으아아아~ 거인이 공처럼 던졌어요! 어디로 떨어질까요?', '🚀 거인 투수의 강속구! 슈우우웅~ 멀리멀리 날아가요!', '🎈 거인이 하품하며 휙! 하늘을 빙글빙글 날아요~'];
+function giantFrame22(B, dt, now, u, v, d, inside) {
+  const Gt = B.giant, g = Gt.g; Gt.t += dt;
+  if (Gt.st === 'sleep') { g.rotation.x = -0.18; Gt.zz.visible = true; Gt.zz.position.y = 6.8 + Math.sin(now / 500) * 0.3; Gt.lids.forEach(l => l.scale.set(1, 1, 1)); g.children[1].scale.y = 0.9 + Math.sin(now / 700) * 0.03; if (inside && Math.hypot(u - Gt.x, v - Gt.z) < 7.5) { Gt.near += dt; if (Gt.near > 1.3) { Gt.st = 'wake'; Gt.t = 0; camShake(0.6); roar22(); toast('😡 크아앙! 거인이 깼어요! 빨리 동굴 밖으로 도망가요!'); } } else Gt.near = Math.max(0, Gt.near - dt); return; }
+  Gt.zz.visible = false; Gt.lids.forEach(l => l.scale.set(1, 0.2, 1)); g.rotation.x = 0;
+  if (Gt.st === 'wake') { if (Gt.t > 1.2) { Gt.st = 'chase'; Gt.t = 0; } return; }
+  if (Gt.st === 'chase') {
+    const dx = u - Gt.x, dz = v - Gt.z, dd = Math.hypot(dx, dz); g.rotation.y = Math.atan2(dx, dz); Gt.arms.forEach((a, i) => { a.rotation.x = -1.2 + Math.sin(now / 120 + i * 3) * 0.4; });
+    if (!inside || d > 11) { Gt.t += dt; if (Gt.t > 4) { Gt.st = 'home'; toast('😤 거인이 투덜거리며 다시 자러 갔어요'); } return; }
+    if (dd > 0.3) { const st = Math.min(dd, 3.4 * dt), nx = Gt.x + dx / dd * st, nz = Gt.z + dz / dd * st; if (Math.hypot(nx, nz) < 9.5) { Gt.x = nx; Gt.z = nz; } g.position.set(Gt.x, Math.abs(Math.sin(now / 160)) * 0.25, Gt.z); if (Math.random() < 0.03) camShake(0.25); }
+    if (dd < 2.8) { Gt.st = 'grab'; Gt.t = 0; beep([180, 140, 110], 0.2, 'sawtooth'); toast('✋ 앗! 거인에게 잡혔어요!'); } return; }
+  if (Gt.st === 'grab') {
+    const hand = new THREE.Vector3(); Gt.arms[1].children[1].getWorldPosition(hand); Gt.arms[1].rotation.x = -2.6 + Gt.t * 0.6; player.position.x = hand.x; player.position.z = hand.z; state.y = hand.y - 0.8; state.vy = 0;
+    if (Gt.t > 1.4) { Gt.arms[1].rotation.x = 0.8; Gt.st = 'home'; Gt.t = 0; const C = B.C; let tx = null; for (let k = 0; k < 20 && !tx; k++) { const a = C.dir + (Math.random() - 0.5) * 2.2, r = 320 + Math.random() * 420, x = C.x + Math.sin(a) * r, z = C.z + Math.cos(a) * r; if (sdf20(x, z) > 8 && Math.abs(x) < TRV.w - 100 && Math.abs(z) < TRV.h - 100) tx = [x, z]; } if (!tx) tx = [C.x + Math.sin(C.dir) * 120, C.z + Math.cos(C.dir) * 120];
+      fling22(TRV.x + tx[0], TRV.z + tx[1], 110 + Math.random() * 80, 5200, THROW22[(Math.random() * THROW22.length) | 0] + ' 쿵! 무사히 떨어졌어요 😆'); camShake(1); roar22(); } return; }
+  if (Gt.st === 'home') { const dx = -3 - Gt.x, dz = -8.5 - Gt.z, dd = Math.hypot(dx, dz); if (dd > 0.3) { Gt.x += dx / dd * Math.min(dd, 2 * dt); Gt.z += dz / dd * Math.min(dd, 2 * dt); g.rotation.y = Math.atan2(dx, dz); g.position.set(Gt.x, 0, Gt.z); } else { Gt.st = 'sleep'; Gt.near = -4; g.rotation.y = 0.2; } }
+}
+function roar22() { for (let i = 0; i < 6; i++) setTimeout(() => beep([90 + Math.random() * 60, 70], 0.3, 'sawtooth'), i * 110); }
+placeAction = (_pa => function () {
+  if (state.loc === 'travel' && CV22.in && !V19.drv) { const B = CV22.in, p = new THREE.Vector3(); for (const S of B.sal) { S.o.getWorldPosition(p); if (Math.hypot(p.x - player.position.x, p.z - player.position.z) < 2.6) return { t: '🦎 도롱뇽 보기', f: () => { toast('🦎 도롱뇽은 축축하고 시원한 곳을 좋아해요. 피부로도 숨을 쉬고, 꼬리가 잘려도 다시 자라요! 너무 귀여워요~'); beep([1400, 1700], 0.04); S.sp = 1.2; setTimeout(() => { S.sp = 0.3; }, 2500); } }; }
+    for (const b of B.bats) { b.o.getWorldPosition(p); if (Math.hypot(p.x - player.position.x, p.z - player.position.z) < 4) return { t: '🦇 박쥐 보기', f: () => { toast('🦇 박쥐는 날 수 있는 유일한 포유류예요! 초음파 메아리로 깜깜한 곳에서도 길을 찾아요. 낮에는 거꾸로 매달려 자요'); B.bats.forEach(x => { x.fly = 3 + Math.random() * 2; }); beep([2400, 2600, 2200], 0.03); } }; } }
+  return _pa();
+})(placeAction);
+seaCamMul = (_m => function () { const m = _m(); return CV22.in ? m * 0.42 : m; })(seaCamMul);
+travelFrame19 = (_f => function (dt, T, now) { const r = _f.apply(this, arguments); const n = performance.now(); try { geoTagFrame22(n); caveFrame22(dt || 0.016, n); } catch (e) { if ((CV22.err = (CV22.err || 0) + 1) < 4) console.error('v22 caves/names', e); } return r; })(travelFrame19);
+noGrow19 = (_n => function (lx, lz) { if (_n(lx, lz)) return true; const c = CV22.cell, i = Math.floor(lx / c), j = Math.floor(lz / c); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const C = caveCell22(i + a, j + b); if (C && Math.abs(lx - C.x) < 24 && Math.abs(lz - C.z) < 24 && Math.hypot(lx - C.x, lz - C.z) < 22) return true; } return false; })(noGrow19);
+
+// ======================= v22 ⑥ 💝 나라마다 기부하기 · 사람 1명 = 100만 명 (땅이 좁은 나라는 통통한 사람 1명 = 1,000만 명) · 모두 일하는 중! =======================
+// 기부 1억원마다 그 나라 사람이 1명씩 늘어나요. 기부 금액은 가족 모두가 함께 보는 데이터(world/donate22)에 저장돼요.
+const POP22 = { '대한민국': 51.7, '북한': 26, '일본': 124, '중국': 1410, '몽골': 3.4, '러시아': 110, '러시아 시베리아': 36, '인도': 1430, '캄보디아': 17, '베트남': 99, '태국': 70, '인도네시아': 278, '필리핀': 115, '요르단': 11, '사우디아라비아': 33, '튀르키예': 85, '이란': 89, '카자흐스탄': 20,
+  '프랑스': 68, '독일': 84, '이탈리아': 59, '영국': 68, '스페인': 48, '그리스': 10.4, '네덜란드': 17.9, '스위스': 8.8, '오스트리아': 9.1, '폴란드': 37, '노르웨이·스웨덴': 15.9, '핀란드': 5.6, '아이슬란드': 0.4, '포르투갈': 10.4, '우크라이나': 37,
+  '이집트': 112, '모로코': 37, '케냐': 55, '탄자니아': 67, '남아프리카공화국': 62, '마다가스카르': 30, '콩고': 105, '나이지리아': 224, '에티오피아': 126, '사하라 사막': 60, '세네갈': 18,
+  '미국': 335, '캐나다': 40, '멕시코': 129, '알래스카': 0.73, '그린란드': 0.06, '쿠바·카리브해': 3, '파나마': 4.4, '브라질': 216, '페루': 34, '아르헨티나': 46, '칠레': 19.6, '콜롬비아': 52, '베네수엘라': 28,
+  '오스트레일리아': 27, '뉴질랜드': 5.2, '파푸아뉴기니': 10, '하와이': 1.4, '보라보라섬': 0.01, '타히티': 0.19, '피지': 0.93, '갈라파고스': 0.03, '몰디브': 0.52, '세부': 3.3, '보라카이': 0.04, '괌': 0.17, '사이판': 0.05, '오키나와': 1.47,
+  '산토리니': 0.016, '마요르카': 0.9, '시칠리아': 4.8, '크레타': 0.62, '키프로스': 1.3, '쿠바': 11, '자메이카': 2.8, '도미니카·아이티': 23, '바하마': 0.41, '푸껫': 0.42, '모리셔스': 1.3, '남극': 0.001 };
+const JOBS22 = {
+  dev: ['👩‍💻', '개발자', 0x455a64, null, 'laptop', 'type', ['버그를 고치는 중이에요! 🐛', '새 앱을 만들고 있어요 📱', '인공지능을 가르치는 중이에요 🤖']],
+  semi: ['🔬', '반도체 연구원', 0xf5f5f5, 'hood', 'wafer', 'look', ['반도체 칩을 만들어요. 먼지 하나도 안 돼요! 😷', '손톱보다 작은 칩에 스위치가 수십억 개!', '우리 칩이 휴대폰 속에 들어가요 📱']],
+  ship: ['🚢', '조선소 용접공', 0xff7043, 'helmet', 'torch', 'weld', ['세계에서 제일 큰 배를 만들어요 🚢', '불꽃 조심! 치지직~ 🔥', '배 한 척 만드는 데 1년이 걸려요']],
+  car: ['🚗', '자동차 기술자', 0x1e3a8a, 'cap', 'wrench', 'swing', ['멋진 자동차를 조립해요 🚗', '전기차 배터리를 달고 있어요 🔋', '바퀴 네 개 끝! 부릉부릉~']],
+  farm: ['🌾', '농부', 0x8d6e63, 'straw', 'hoe', 'dig', ['맛있는 쌀과 채소를 키워요 🌾', '올해는 풍년이에요! 😊', '흙이 건강해야 열매가 커요']],
+  chef: ['👨‍🍳', '요리사', 0xffffff, 'chef', 'pan', 'flip', ['오늘의 요리는 우리 나라 전통 음식! 😋', '맛있는 냄새 나죠? 🍲', '요리는 사랑이에요 ❤️']],
+  doctor: ['🩺', '의사', 0xe3f2fd, null, 'clip', 'look', ['아픈 사람을 치료해요 🏥', '손 깨끗이 씻기! 🧼', '건강하게 자라요~']],
+  build: ['👷', '건설 노동자', 0xffb300, 'helmet', 'hammer', 'swing', ['새 다리를 짓고 있어요 🌉', '높은 빌딩을 올려요 🏗️', '안전모는 꼭 써야 해요!']],
+  fish: ['🎣', '어부', 0xfdd835, 'cap', 'rod', 'fish', ['오늘은 큰 물고기를 잡았어요 🐟', '바다는 우리의 밭이에요 🌊', '그물 정리 중이에요']],
+  oil: ['🛢️', '석유 기술자', 0xc62828, 'helmet', 'wrench', 'swing', ['땅속 깊은 곳에서 석유를 퍼 올려요', '사막은 더워요! 🥵', '안전이 제일!']],
+  office: ['💼', '회사원', 0x263238, null, 'case', 'walk', ['회의하러 가요! 📊', '오늘도 열심히 일해요 💪', '점심 뭐 먹지? 🍱']],
+  art: ['🎨', '화가', 0x6a1b9a, 'beret', 'brush', 'paint', ['풍경을 그리는 중이에요 🖼️', '색깔은 마음을 말해요 🌈', '내 그림이 박물관에 걸렸어요!']],
+  ranger: ['🦁', '공원 레인저', 0x827717, 'safari', 'bino', 'look', ['동물들을 지켜요 🐘', '밀렵꾼은 안 돼요!', '저기 사자 가족이 보여요 🦁']],
+  sci: ['🧪', '과학자', 0xfafafa, null, 'flask', 'look', ['얼음 속 옛날 공기를 연구해요 🧊', '실험 성공! 🎉', '궁금한 건 꼭 알아내요 🔍']],
+  ball: ['⚽', '축구 선수', 0x2e7d32, null, 'ball', 'kick', ['골~~~! ⚽', '매일 연습해요!', '언젠가 월드컵에서 만나요!']],
+  tour: ['🏛️', '관광 안내원', 0x00897b, 'cap', 'flag', 'wave', ['이쪽으로 오세요~ 🚩', '우리 나라 유적지 구경하세요!', '사진 찍어 드릴까요? 📸']],
+  flower: ['🌷', '꽃 농부', 0xec407a, 'straw', 'flower', 'dig', ['튤립이 활짝 피었어요 🌷', '꽃은 세계로 팔려 가요 ✈️', '향기 맡아 보세요~']],
+  watch: ['⌚', '시계 장인', 0x5d4037, null, 'clip', 'type', ['아주 작은 톱니바퀴를 맞춰요 ⚙️', '1초도 틀리면 안 돼요!', '시계 하나에 부품이 수백 개!']],
+};
+const CONT_JOB22 = { asia: { farm: 3, build: 2, office: 2, chef: 2, fish: 1, doctor: 1 }, europe: { office: 3, chef: 2, art: 1, build: 1, doctor: 1 }, africa: { farm: 3, ranger: 1, build: 2, fish: 1, doctor: 1 }, namerica: { office: 2, build: 2, doctor: 1, chef: 1, farm: 1 }, samerica: { farm: 3, ball: 2, fish: 1, build: 1 }, oceania: { farm: 2, fish: 2, tour: 1 }, polar: { sci: 1 } };
+const MIX22 = { '대한민국': { semi: 4, ship: 3, car: 3, dev: 2, office: 1, chef: 1, doctor: 1 }, '일본': { car: 3, dev: 1, office: 2, chef: 2, fish: 1 }, '중국': { build: 3, farm: 2, dev: 1, office: 1 }, '인도': { dev: 3, farm: 3, chef: 1 }, '독일': { car: 4, office: 2, chef: 1 }, '프랑스': { chef: 3, art: 2, office: 1 }, '이탈리아': { chef: 3, art: 2, tour: 1 },
+  '스위스': { watch: 4, chef: 1 }, '네덜란드': { flower: 4, farm: 1 }, '사우디아라비아': { oil: 5, build: 1 }, '이집트': { tour: 3, farm: 2 }, '요르단': { tour: 3 }, '그리스': { tour: 2, fish: 2, chef: 1 }, '브라질': { ball: 3, farm: 3 }, '아르헨티나': { ball: 2, farm: 2 }, '케냐': { ranger: 4, farm: 2 }, '탄자니아': { ranger: 4, farm: 2 },
+  '노르웨이·스웨덴': { fish: 3, oil: 2, office: 1 }, '오스트레일리아': { farm: 2, fish: 1, tour: 1, sci: 1 }, '뉴질랜드': { farm: 4 }, '그린란드': { fish: 3 }, '아이슬란드': { fish: 3 }, '남극': { sci: 1 }, '러시아': { build: 2, oil: 1, sci: 1, office: 1 }, '러시아 시베리아': { oil: 2, build: 1 }, '영국': { office: 2, doctor: 1, chef: 1 }, '스페인': { chef: 2, ball: 2 },
+  '베트남': { farm: 3, fish: 1 }, '태국': { farm: 2, chef: 2, tour: 1 }, '캄보디아': { tour: 2, farm: 2 }, '페루': { tour: 2, farm: 2 }, '칠레': { farm: 2, fish: 2 }, '멕시코': { farm: 2, chef: 2, build: 1 }, '캐나다': { farm: 1, build: 1, fish: 1, office: 1 } };
+// city clusters: [country, name, lon, lat, job, share]
+const CLUS22 = [['미국', '실리콘밸리', -122.0, 37.4, 'dev', 0.3], ['미국', '디트로이트', -83.0, 42.3, 'car', 0.08], ['미국', '휴스턴', -95.4, 29.8, 'oil', 0.08], ['미국', '뉴욕', -74.6, 40.9, 'office', 0.1], ['미국', '할리우드', -118.3, 34.1, 'art', 0.05],
+  ['대한민국', '반도체 단지', 127.1, 37.0, 'semi', 0.3], ['대한민국', '울산 조선소', 129.35, 35.5, 'ship', 0.2], ['대한민국', '거제 조선소', 128.62, 34.88, 'ship', 0.1], ['대한민국', '자동차 공장', 129.2, 35.7, 'car', 0.2], ['대한민국', '판교 테크노밸리', 127.1, 37.4, 'dev', 0.1],
+  ['인도', '벵갈루루', 77.6, 12.97, 'dev', 0.3], ['중국', '선전', 114.06, 22.54, 'dev', 0.2], ['일본', '도요타 공장', 137.15 + 2.6, 35.08, 'car', 0.3], ['독일', '슈투트가르트', 9.18, 48.78, 'car', 0.4]];
+const DON22 = { d: {}, sub: null, gen: new Map(), vis: [], at: 0, inst: null };
+try { DON22.d = JSON.parse(localStorage.getItem('fam-don22') || '{}') || {}; } catch (e) { DON22.d = {}; }
+const unit22 = C => { const R = cR22(C), cap = 0.5 * Math.PI * R * R / 200, pop = POP22[C[0]] || 0; return C[0] !== '미국' && pop > cap * 0.15 ? 10 : 1; };
+function cR22(C) { const [x, z] = cLL22(C[3], C[4]), [x2, z2] = cLL22(C[3], C[4] + C[5]); return Math.max(14, Math.hypot(x2 - x, z2 - z)); }
+function cLL22(lo, la) { return LL20(lo + JPW20(lo, la), la); }
+function count22(C) { const u = unit22(C), base = Math.max(POP22[C[0]] > 0 ? 1 : 0, Math.round((POP22[C[0]] || 0) / u)), add = Math.floor((+DON22.d[C[0]] || 0) / 1e8); return { u, base, add, n: Math.min(2400, base + add) }; }
+function pickJob22(C, R) { const mix = MIX22[C[0]] || CONT_JOB22[C[2]] || CONT_JOB22.asia; let t = 0; for (const k in mix) t += mix[k]; let r = R() * t; for (const k in mix) { r -= mix[k]; if (r <= 0) return k; } return Object.keys(mix)[0]; }
+function genPeople22(C) {
+  const key = C[0]; let G = DON22.gen.get(key); const { n, u } = count22(C); if (G && G.list.length >= n) return G; if (!G) { G = { C, list: [], R: rng(9000 + [...key].reduce((a, c) => a + c.charCodeAt(0), 0)), u }; DON22.gen.set(key, G); }
+  const [cx, cz] = cLL22(C[3], C[4]), Rr = cR22(C), cl = CLUS22.filter(c => c[0] === key), R = G.R, tiny = Rr < 80;
+  let guard = 0; while (G.list.length < n && guard++ < n * 30) {
+    const i = G.list.length; let job = null, x, z, ok = false; const cpick = cl.find(c => R() < c[5]);
+    for (let t = 0; t < 12 && !ok; t++) {
+      if (cpick) { const [kx, kz] = cLL22(cpick[2], cpick[3]), a = R() * 6.28, r = 20 + Math.sqrt(R()) * 55; x = kx + Math.sin(a) * r; z = kz + Math.cos(a) * r; job = cpick[4]; }
+      else { const a = R() * 6.28, r = Math.sqrt(R()) * Rr; x = cx + Math.sin(a) * r; z = cz + Math.cos(a) * r; }
+      if (sdf20(x, z) < 8) continue; if (!tiny && !cpick) { const P = placeOf20(x, z); if (!P || P[0] !== key) continue; } const rd = roadAt19(x, z); if (rd && rd.q < rd.Rd.w / 2 + 3) continue; if (noGrow19(x, z)) continue; ok = true; }
+    if (!ok) continue; if (!job) job = pickJob22(C, R); G.list.push({ x, z, y: null, job, ph: R() * 6.28, rot: R() * 6.28, skin: [0xffd9b3, 0xe0ac69, 0xc68642, 0x8d5524, 0xf1c27d][(R() * 5) | 0], fat: u === 10, born: i >= count22(C).base });
+  }
+  G.u = u; return G;
+}
+// instanced people (only the ones near me are drawn)
+const HATS22 = { helmet: [new THREE.SphereGeometry(0.42, 10, 6, 0, 6.28, 0, 1.6), 0xffd600], straw: [new THREE.CylinderGeometry(0.3, 0.75, 0.32, 12), 0xe6c36a], chef: [new THREE.CylinderGeometry(0.34, 0.28, 0.6, 10), 0xffffff], cap: [new THREE.SphereGeometry(0.4, 10, 6, 0, 6.28, 0, 1.4), 0x1565c0], hood: [new THREE.SphereGeometry(0.44, 10, 8), 0xf5f5f5], beret: [new THREE.CylinderGeometry(0.42, 0.38, 0.14, 12), 0x8e0000], safari: [new THREE.CylinderGeometry(0.34, 0.6, 0.3, 12), 0xa1887f] };
+const TOOLS22 = { laptop: [new THREE.BoxGeometry(0.6, 0.06, 0.42), 0x90a4ae], wafer: [new THREE.CylinderGeometry(0.3, 0.3, 0.03, 18), 0xb388ff], torch: [new THREE.CylinderGeometry(0.05, 0.07, 0.7, 6), 0x37474f], wrench: [new THREE.BoxGeometry(0.1, 0.7, 0.06), 0x9e9e9e], hoe: [new THREE.BoxGeometry(0.07, 1.6, 0.07), 0x8d6e63], pan: [new THREE.CylinderGeometry(0.28, 0.24, 0.08, 12), 0x424242], clip: [new THREE.BoxGeometry(0.32, 0.44, 0.04), 0xffcc80], hammer: [new THREE.BoxGeometry(0.08, 0.7, 0.08), 0x795548], rod: [new THREE.CylinderGeometry(0.02, 0.04, 2.2, 5), 0x6d4c41], case: [new THREE.BoxGeometry(0.5, 0.36, 0.12), 0x4e342e], brush: [new THREE.BoxGeometry(0.05, 0.5, 0.05), 0xff7043], bino: [new THREE.BoxGeometry(0.34, 0.16, 0.2), 0x212121], flask: [new THREE.CylinderGeometry(0.06, 0.16, 0.32, 8), 0x80deea], ball: [new THREE.SphereGeometry(0.22, 10, 8), 0xffffff], flag: [new THREE.BoxGeometry(0.5, 0.34, 0.03), 0xff5252], flower: [new THREE.SphereGeometry(0.16, 8, 6), 0xff4081] };
+const MAXV22 = 420;
+function instInit22() {
+  if (DON22.inst) return DON22.inst; const mk = (geo, col) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: col === undefined ? 0xffffff : col }), MAXV22); m.count = 0; m.frustumCulled = false; m.castShadow = false; TG19.add(m); return m; };
+  const I = { body: mk(new THREE.CylinderGeometry(0.38, 0.45, 0.85, 10)), legs: mk(new THREE.BoxGeometry(0.5, 0.75, 0.3), 0x37474f), head: mk(new THREE.SphereGeometry(0.36, 12, 8)), hair: mk(new THREE.SphereGeometry(0.38, 12, 6, 0, 6.28, 0, 1.4), 0x2b1a10), hats: {}, tools: {} };
+  for (const k in HATS22) I.hats[k] = mk(HATS22[k][0], HATS22[k][1]); for (const k in TOOLS22) I.tools[k] = mk(TOOLS22[k][0], TOOLS22[k][1]);
+  const f = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffeb3b })); f.visible = false; TG19.add(f); I.spark = f;
+  const lb = txtSprite22('', '#fff', 7); lb.visible = false; lb.renderOrder = 9; lb.material.depthTest = false; TG19.add(lb); I.lb = lb; I.lbKey = '';
+  DON22.inst = I; return I;
+}
+function peopleFrame22(dt, now) {
+  if (!player || state.loc !== 'travel' || !TR19.built) return; const I = instInit22(), lx = player.position.x - TRV.x, lz = player.position.z - TRV.z;
+  if (now > DON22.at) { DON22.at = now + 900; const out = [];
+    for (const C of COUNTRY20) { if (!(POP22[C[0]] > 0)) continue; const [cx, cz] = cLL22(C[3], C[4]), R = cR22(C); if (Math.hypot(cx - lx, cz - lz) > R + 520) continue; const G = genPeople22(C); for (const p of G.list) { const d = Math.abs(p.x - lx) + Math.abs(p.z - lz); if (d < 480) out.push([d, p, G]); } }
+    out.sort((a, b) => a[0] - b[0]); DON22.vis = out.slice(0, MAXV22).map(([, p, G]) => { if (p.y === null) p.y = hT19(TRV.x + p.x, TRV.z + p.z); p.G = G; return p; }); }
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color(), t = now / 1000, cnt = { body: 0, legs: 0, head: 0, hair: 0 }, hc = {}, tc = {};
+  const put = (mesh, key, x, y, z, ry, rx, sx, sy, sz, col) => { const i = key; e.set(rx || 0, ry, 0, 'YXZ'); q.setFromEuler(e); m4.compose(v.set(x, y, z), q, s.set(sx, sy, sz)); mesh.setMatrixAt(i, m4); if (col !== undefined) { c.setHex(col); mesh.setColorAt(i, c); } };
+  let near = null, nd = 1e9;
+  for (const p of DON22.vis) {
+    const J = JOBS22[p.job], fx = p.fat ? 1.75 : 1, wx = TRV.x + p.x, wz = TRV.z + p.z, an = J[5], ph = t * 3 + p.ph; let by = p.y, ry = p.rot, toolA = 0;
+    if (an === 'swing' || an === 'weld') toolA = Math.sin(ph * 1.6) * 0.9; else if (an === 'dig') { toolA = Math.sin(ph) * 0.6; by += Math.max(0, Math.sin(ph)) * 0.05; } else if (an === 'type') by += Math.abs(Math.sin(ph * 4)) * 0.02; else if (an === 'kick') by += Math.max(0, Math.sin(ph * 2)) * 0.25; else if (an === 'wave') toolA = Math.sin(ph * 2) * 0.5; else if (an === 'walk') { ry = p.rot + Math.sin(t * 0.2 + p.ph) * 0.5; by += Math.abs(Math.sin(ph * 2)) * 0.06; } else if (an === 'flip') toolA = Math.max(0, Math.sin(ph * 2)) * 0.6;
+    put(I.legs, cnt.legs++, wx, by + 0.37, wz, ry, 0, fx, 1, fx);
+    put(I.body, cnt.body++, wx, by + 1.12, wz, ry, 0, fx, p.fat ? 1.15 : 1, fx, J[2]);
+    put(I.head, cnt.head++, wx, by + 1.85, wz, ry, 0, p.fat ? 1.2 : 1, p.fat ? 1.2 : 1, p.fat ? 1.2 : 1, p.skin);
+    if (J[3]) { const hk = J[3]; hc[hk] = hc[hk] || 0; put(I.hats[hk], hc[hk]++, wx, by + (hk === 'straw' || hk === 'safari' ? 2.12 : hk === 'chef' ? 2.35 : hk === 'beret' ? 2.15 : 1.9), wz, ry, hk === 'cap' ? -0.2 : 0, p.fat ? 1.15 : 1, 1, p.fat ? 1.15 : 1); }
+    else put(I.hair, cnt.hair++, wx, by + 1.88, wz, ry, -0.3, p.fat ? 1.2 : 1, p.fat ? 1.2 : 1, p.fat ? 1.2 : 1);
+    const tk = J[4]; tc[tk] = tc[tk] || 0; const sn = Math.sin(ry), cs = Math.cos(ry), off = 0.55 * fx + 0.1, side = 0.35 * fx;
+    let tx = wx + sn * off + cs * side, tz = wz + cs * off - sn * side, ty = by + 1.1;
+    if (tk === 'laptop' || tk === 'wafer' || tk === 'clip' || tk === 'pan') { tx = wx + sn * (off + 0.05); tz = wz + cs * (off + 0.05); ty = by + 1.05 + toolA * 0.3; }
+    if (tk === 'ball') { tx = wx + sn * (off + 0.3 + Math.max(0, Math.sin(ph * 2)) * 0.8); tz = wz + cs * (off + 0.3); ty = by + 0.22 + Math.max(0, Math.sin(ph * 2)) * 0.6; }
+    if (tk === 'flag') ty = by + 2.3; if (tk === 'rod') ty = by + 1.6; if (tk === 'flower') ty = by + 0.95;
+    put(I.tools[tk], tc[tk]++, tx, ty, tz, ry, (tk === 'hoe' || tk === 'hammer' || tk === 'wrench' || tk === 'torch' || tk === 'rod' || tk === 'brush') ? -0.6 + toolA : (tk === 'flag' ? 0 : 0), 1, 1, 1);
+    if (p.job === 'ship' && Math.random() < 0.02 && Math.abs(p.x - lx) + Math.abs(p.z - lz) < 60) spark(tx + sn * 0.4, ty - 0.2, tz + cs * 0.4, (Math.random() - 0.5) * 2, 1.5, (Math.random() - 0.5) * 2, 0xffd54f, 0.5, true);
+    if (p.born && Math.random() < 0.004 && Math.abs(p.x - lx) + Math.abs(p.z - lz) < 70) spark(wx, by + 2.6, wz, 0, 1.2, 0, 0xff80ab, 0.8, true);
+    const d = Math.hypot(p.x - lx, p.z - lz); if (d < nd) { nd = d; near = p; }
+  }
+  const fin = (m, n) => { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; };
+  fin(I.body, cnt.body); fin(I.legs, cnt.legs); fin(I.head, cnt.head); fin(I.hair, cnt.hair); for (const k in I.hats) fin(I.hats[k], hc[k] || 0); for (const k in I.tools) fin(I.tools[k], tc[k] || 0);
+  DON22.near = nd < 4.5 ? near : null;
+  if (near && nd < 14) { const J = JOBS22[near.job], key = near.job + near.G.u + near.G.C[0]; if (I.lbKey !== key) { I.lbKey = key; I.lb.material.map && I.lb.material.map.dispose(); const tmp = txtSprite22(`${J[0]} ${J[1]} · ${near.G.u === 10 ? '1,000만 명' : '100만 명'}`, '#fff', 7); I.lb.material.map = tmp.material.map; I.lb.material.needsUpdate = true; } I.lb.position.set(TRV.x + near.x, near.y + 2.9 + (near.fat ? 0.3 : 0), TRV.z + near.z); I.lb.visible = true; } else I.lb.visible = false;
+}
+placeAction = (_pa => function () {
+  if (state.loc === 'travel' && DON22.near && !V19.drv && !(typeof TRN22 !== 'undefined' && TRN22.on)) { const p = DON22.near, J = JOBS22[p.job], C = p.G.C; return { t: `👋 ${J[1]}에게 인사하기`, f: () => { toast(`${C[1]} ${C[0]}의 ${J[0]} ${J[1]}: "${J[6][(Math.random() * J[6].length) | 0]}"  (이 사람 1명 = ${p.G.u === 10 ? '1,000만' : '100만'} 명${p.born ? ' · 기부로 생긴 새 친구 💝' : ''})`); beep([660, 880], 0.05); p.rot = Math.atan2(player.position.x - TRV.x - p.x, player.position.z - TRV.z - p.z); } }; }
+  return _pa();
+})(placeAction);
+travelFrame19 = (_f => function (dt, T, now) { const r = _f.apply(this, arguments); try { peopleFrame22(dt || 0.016, performance.now()); } catch (e) { if ((DON22.err = (DON22.err || 0) + 1) < 4) console.error('v22 people', e); } return r; })(travelFrame19);
+// 💝 donations (shared by the whole family)
+function donate22(name, won) {
+  const C = COUNTRY20.find(c => c[0] === name); if (!C) return; if (!pay(won)) { needMore(won); return; } const before = count22(C).n; DON22.d[name] = (+DON22.d[name] || 0) + won; saveDon22(); saveBag(); renderWallet();
+  const G = genPeople22(C), add = G.list.length - before; confetti(player.position.clone()); beep([523, 659, 784, 1047], 0.1);
+  toast(`💝 ${C[1]} ${C[0]}에 ${fmtWon(won)} 기부했어요! 고마워요~ 사람이 ${add}명 늘었어요 (지금 ${G.list.length}명 · 1명 = ${G.u === 10 ? '1,000만' : '100만'} 명)`);
+}
+function saveDon22() { try { localStorage.setItem('fam-don22', JSON.stringify(DON22.d)); } catch (e) {} if (db) db.doc('world/donate22').set(DON22.d).catch(() => {}); }
+setInterval(() => { if (!db || DON22.sub) return; try { DON22.sub = db.doc('world/donate22').onSnapshot(s => { if (!s.exists) return; const d = s.data(); if (!d || typeof d !== 'object') return; const clean = {}; for (const k in d) if (POP22[k] !== undefined && +d[k] > 0) clean[k] = Math.min(1e13, +d[k]); for (const k in clean) if ((+DON22.d[k] || 0) < clean[k]) DON22.d[k] = clean[k]; try { localStorage.setItem('fam-don22', JSON.stringify(DON22.d)); } catch (e) {} }); } catch (e) { DON22.sub = 1; } }, 2600);
+function openDonate22() {
+  const here = state.loc === 'travel' && player ? placeOf20(player.position.x - TRV.x, player.position.z - TRV.z) : null; let total = 0; COUNTRY20.forEach(C => { if (POP22[C[0]] > 0) total += count22(C).n; });
+  ov19('💝 나라에 기부하기', `기부 1억원마다 그 나라 사람이 1명 늘어나요. 사람 1명 = 100만 명 (땅이 좁은 나라는 통통한 사람 1명 = 1,000만 명). 지금 세계에 사람 ${total.toLocaleString('ko-KR')}명이 일하고 있어요!`, box => {
+    const row = (C, big) => { const k = count22(C), don = +DON22.d[C[0]] || 0; box.append(itemBtn(C[1], `${C[0]}${big ? ' (지금 여기!)' : ''}`, `사람 ${k.n}명 (${k.u === 10 ? '🍔 1명=1,000만' : '1명=100만'})${don ? ` · 기부 ${fmtWonShort(don)}` : ''} · 💝 1억 기부`, () => { donate22(C[0], 1e8); openDonate22(); })); };
+    if (here && POP22[here[0]] > 0) { row(here, true); [5e8, 1e9].forEach(w => box.append(itemBtn('💝', `${here[0]}에 ${fmtWonShort(w)} 기부`, `사람 ${Math.floor(w / 1e8)}명 늘어나요`, () => { donate22(here[0], w); openDonate22(); }))); }
+    COUNTRY20.filter(C => POP22[C[0]] > 0 && (!here || C[0] !== here[0])).sort((a, b) => (POP22[b[0]] || 0) - (POP22[a[0]] || 0)).forEach(C => row(C));
+  }, true);
+}
+{ const cb = $('v19CampBtn'); if (cb) { const b = document.createElement('button'); b.className = 'icon-btn'; b.id = 'v22DonBtn'; b.textContent = '💝 기부'; b.onclick = openDonate22; cb.parentElement.append(b); } }
+
+// 🏭 workplaces at the famous industry towns (Silicon Valley campus, chip fab, shipyard, car factory, oil field...)
+const CPROP22 = new Map();
+function clusterProps22(lx, lz) {
+  for (const c of CLUS22) { const key = c[1]; if (CPROP22.has(key)) continue; const [x, z] = cLL22(c[2], c[3]); if (Math.abs(x - lx) + Math.abs(z - lz) > 800) continue;
+    let px = x, pz = z; for (let t = 0; t < 30; t++) { const a = t * 2.4, r = t * 3, qx = x + Math.sin(a) * r, qz = z + Math.cos(a) * r; if (sdf20(qx, qz) > 14 && !roadAt19(qx, qz) && !noGrow19(qx, qz)) { px = qx; pz = qz; break; } }
+    const y = hT19(TRV.x + px, TRV.z + pz), G = new THREE.Group(); G.position.set(TRV.x + px, y, TRV.z + pz); TG19.add(G); CPROP22.set(key, G); const J = JOBS22[c[4]];
+    const b = (col, w, h, d, u, yy, v, solid) => { const o = new THREE.Mesh(unitBox, M9(col)); o.scale.set(w, h, d); o.position.set(u, yy, v); o.castShadow = true; G.add(o); if (solid) TR19.cols.push({ x: TRV.x + px + u, z: TRV.z + pz + v, hw: w / 2, hd: d / 2, rot: 0, y0: y - 1, y1: y + yy + h / 2 }); return o; };
+    const job = c[4];
+    if (job === 'dev') { b(0x90caf9, 16, 9, 10, 0, 4.5, 0, true); b(0xeceff1, 16.4, 0.5, 10.4, 0, 9.2, 0); b(0x81c784, 6, 0.2, 6, 0, 9.5, 0); for (let k = 0; k < 4; k++) b(0x455a64, 2, 0.8, 1, -6 + k * 4, 0.4, 7, false); }
+    else if (job === 'semi') { b(0xfafafa, 22, 8, 12, 0, 4, 0, true); b(0xb0bec5, 22.4, 0.6, 12.4, 0, 8.3, 0); [-7, -2, 3, 8].forEach(u => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 4, 10), M9(0xcfd8dc)); p.position.set(u, 10, 0); G.add(p); }); b(0x7e57c2, 3, 3, 0.2, 0, 4, 6.1); }
+    else if (job === 'ship') { const h = new THREE.Mesh(new THREE.CylinderGeometry(4, 2.5, 34, 8, 1, false, 0, Math.PI), M9(0xc62828)); h.rotation.z = Math.PI / 2; h.rotation.y = Math.PI / 2; h.position.set(0, 4, 0); G.add(h); b(0x37474f, 8.2, 1, 34, 0, 4.5, 0); b(0xeceff1, 6, 5, 6, 0, 7.5, -12, false); TR19.cols.push({ x: TRV.x + px, z: TRV.z + pz, hw: 4.5, hd: 17, rot: 0, y0: y - 1, y1: y + 9 });
+      [-1, 1].forEach(sd => b(0xffc107, 1, 22, 1, sd * 9, 11, 0, true)); b(0xffc107, 20, 1.4, 1.4, 0, 22, 0); b(0x424242, 1.6, 1.2, 1.6, 2, 21, 0); }
+    else if (job === 'car') { b(0xe0e0e0, 24, 7, 12, 0, 3.5, 0, true); b(0x1565c0, 24.4, 1, 12.4, 0, 7.4, 0); for (let k = 0; k < 6; k++) { const col = [0xe53935, 0xfdd835, 0x1e88e5, 0xffffff, 0x43a047, 0x212121][k]; b(col, 1.9, 1, 4, -10 + k * 4, 0.7, 10, true); b(col, 1.6, 0.7, 2, -10 + k * 4, 1.5, 10); } }
+    else if (job === 'oil') { for (let k = 0; k < 3; k++) { b(0x424242, 0.8, 4, 0.8, -8 + k * 8, 2, 0, true); const arm = b(0x212121, 6, 0.6, 0.6, -8 + k * 8, 4.4, 0); arm.userData.pump = k; } b(0xb0bec5, 5, 8, 5, 0, 4, 9, true); }
+    else if (job === 'art') { [...'HOLLYWOOD'].forEach((ch, k) => { const sg = sign(ch, '#ffffff', '#222', 2.2, 3); sg.position.set(-11 + k * 2.7, 4, 0); G.add(sg); }); }
+    else { b(0x90a4ae, 14, 18, 10, 0, 9, 0, true); }
+    const sg = sign(`${J[0]} ${c[1]}`, '#263238', '#fff', 9, 1.6); sg.position.set(0, job === 'ship' ? 26 : job === 'art' ? 7.5 : 11, job === 'ship' ? 0.8 : 6.3); G.add(sg); const sg2 = sg.clone(); sg2.rotation.y = Math.PI; sg2.position.z = -sg.position.z; G.add(sg2);
+  }
+}
+travelFrame19 = (_f => function (dt, T, now) { const r = _f.apply(this, arguments); try { if (player && state.loc === 'travel' && (!DON22.pat || performance.now() > DON22.pat)) { DON22.pat = performance.now() + 1500; clusterProps22(player.position.x - TRV.x, player.position.z - TRV.z); } } catch (e) { if ((DON22.err = (DON22.err || 0) + 1) < 4) console.error('v22 props', e); } return r; })(travelFrame19);
+
 // ======================= v19 ⑨ 매 프레임 · 저장 · 행동 버튼 =======================
 cleanBag = (_cb => function (v) {
   const b = _cb(v); if (!v || typeof v !== 'object') return b;
@@ -21003,6 +21886,12 @@ Object.assign(window.__v20, { SEA21, spawnSea21, TS21, tsunami21, PI21, spawnPir
 Object.assign(window.__v20, { myBag: () => myBag(), cruPhysics21: dt => cruPhysics21(dt), seaFrame21: (dt, n) => seaFrame21(dt, n), tsFrame21: (dt, n) => tsFrame21(dt, n), piratesFrame21: (dt, n) => piratesFrame21(dt, n), cruFrame21: (dt, n) => cruFrame21(dt, n) });
 Object.assign(window.__v20, { V21E, VIL21, buildVil21, openLib21, openMarket21, openCosShop21, hitThief21, COS21, setCos21, thiefFrame21: (dt, n, b) => thiefFrame21(dt, n, b), vilFrame21: (dt, n) => vilFrame21(dt, n) });
 Object.assign(window.__v20, { SH21, SHOW21, TZ21, trzSpawn21, trzOpen21, trzNear21, LF19 });
+Object.assign(window.__v20, { FL22, fling22, gY: (x, z) => gY(x, z), PKH: () => PKH22, TPARK19 });
+Object.assign(window.__v20, { STAR22, skyUpdate22, camera: () => camera });
+Object.assign(window.__v20, { HOOD22, HOODW22, openHood22, hoodRefresh22, lines22, BUSSTOP22 });
+Object.assign(window.__v20, { TRN22, startTour22, trainPhys22, endTour22, openAgency22, openJournal22, addEntry22, JOUR22, openDraw22, openWrite22, tourPath22, TOURS22, snapPhoto22, tr22, openTrainShop22, AG22, openBook22, readEntry22 });
+Object.assign(window.__v20, { LUXOR22, geoName22, CV22, cavesNear22, caveCell22, buildCave22, giantFrame22, giant22, FL22, hL19, LAKES19 });
+Object.assign(window.__v20, { DON22, count22, genPeople22, donate22, openDonate22, COUNTRY20, JOBS22 });
 
 window.__game = { GFX, state, chests, startGame, startDance, say, playSong, get song() { return song; }, get player() { return player; }, remotes };
 })();
