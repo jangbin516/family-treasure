@@ -21120,7 +21120,7 @@ GFX.render = (_r => function () { try { skyUpdate22(); } catch (e) { if ((STAR22
 const HD22_DEF = { hood: '우리 동네', big: '첫째', small: '둘째', schA: '첫째네 초등학교', kinder: '둘째네 유치원', apt: '우리 아파트', hosp: '큰 병원', schB: '옆 초등학교',
   kf: [['유치원 친구 1', 'b'], ['유치원 친구 2', 'g'], ['유치원 친구 3', 'b'], ['유치원 친구 4', 'g'], ['', 'g'], ['', 'b']],
   sf: [['학교 친구 1', 'g'], ['학교 친구 2', 'g'], ['학교 친구 3', 'b'], ['학교 친구 4', 'b'], ['학교 친구 5', 'b'], ['', 'g'], ['', 'b'], ['', 'g']] };
-const HOOD22 = { d: {}, W: null, kids: [], signs: [], bus: null, sub: null, said: 0, seen: false };
+const HOOD22 = { inKin: false, d: {}, W: null, kids: [], signs: [], bus: null, sub: null, said: 0, seen: false };
 try { HOOD22.d = JSON.parse(localStorage.getItem('fam-hood22') || '{}') || {}; } catch (e) { HOOD22.d = {}; }
 const clean22 = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 20);
 function hd22(k) { const v = clean22(HOOD22.d[k]); return v || HD22_DEF[k]; }
@@ -21171,7 +21171,13 @@ function buildHood22(G, W) {
   gb.box('h22white', 2.2, 2.2, 5, 18, 1.4, 6); gb.box('h22red', 2.24, 0.4, 5.04, 18, 1.6, 6); gb.box('h22glass', 2.1, 0.8, 0.1, 18, 2, 3.5); [[-0.9, 4.4], [0.9, 4.4], [-0.9, 7.6], [0.9, 7.6]].forEach(([a, b]) => gb.geo('h22black', new THREE.CylinderGeometry(0.4, 0.4, 0.3, 10), 18 + a * 1.2, 0.4, b, 0, 0, Math.PI / 2));
   hoodSign22(G, 'hosp', () => `🏥 ${hd22('hosp')}`, '#e3f2fd', 31, 16, 4.9, 0, 16); hoodSign22(G, 'er', () => '🚑 응급실', '#ffebee', 31, 6, 4.9, 0, 6);
   // SW: the younger child's kindergarten (yellow, slide & swing in the yard) + the other primary school
-  gb.box('h22kin', 18, 7, 9, -48, 3.5, 31, 0, 0, 0, 7); gb.geo('h22kinRoof', new THREE.ConeGeometry(13, 4, 4), -48, 9, 31, Math.PI / 4); cols(-48, 31, 9.2, 4.7, 9);
+  // (v22 fix) the kindergarten now has a door (yard side) and a cozy classroom inside
+  const kw = (w, h, d, u, y, v) => { gb.box('h22kin', w, h, d, u, y, v, 0, 0, 0, 7); cols(u, v, w / 2, d / 2, y + h / 2); };
+  kw(18, 7, 0.4, -48, 3.5, 35.3); kw(0.4, 7, 9, -56.8, 3.5, 31); kw(0.4, 7, 9, -39.2, 3.5, 31); kw(7.4, 7, 0.4, -53.3, 3.5, 26.7); kw(7.4, 7, 0.4, -42.7, 3.5, 26.7); gb.box('h22kin', 3.2, 2.6, 0.4, -48, 5.7, 26.7);
+  gb.box('h22kinRoof', 18.4, 0.4, 9.4, -48, 7.2, 31); gb.geo('h22kinRoof', new THREE.ConeGeometry(13, 4, 4), -48, 9.4, 31, Math.PI / 4); gb.box('h22sky', 17.2, 0.12, 8.2, -48, 0.12, 31);
+  [[-52.5, 29.5, 'h22pink'], [-48, 32.5, 'h22sky'], [-43.5, 29.5, 'h22bus']].forEach(([u, v, k]) => { gb.box(k, 2.2, 0.1, 1.3, u, 0.65, v); [[-0.9, -0.5], [0.9, -0.5], [-0.9, 0.5], [0.9, 0.5]].forEach(([a, b]) => gb.box('h22white', 0.1, 0.6, 0.1, u + a, 0.33, v + b)); [-1.5, 1.5].forEach(a => gb.box(k === 'h22bus' ? 'h22pink' : 'h22bus', 0.5, 0.4, 0.5, u + a, 0.2, v)); });
+  gb.box('h22white', 6, 2.4, 0.1, -48, 2.6, 35.05); gb.box('h22green', 5.6, 2, 0.12, -48, 2.6, 35.0); gb.box('h22trunk', 1.2, 2.2, 3.5, -56, 1.1, 31); [0xff5252, 0xffd23f, 0x42a5f5, 0x66bb6a].forEach((c, k) => gb.box(['h22red', 'h22line', 'h22sky', 'h22green'][k], 0.5, 0.5, 0.5, -41.5 + (k % 2) * 0.6, 0.38 + Math.floor(k / 2) * 0.5, 33.5));
+  gb.geo('h22pink', new THREE.CylinderGeometry(2, 2, 0.06, 20), -44, 0.16, 32.5);
   gb.box('h22grass', 20, 0.14, 17, -48, 0.07, 14);
   for (let u = -58; u <= -38; u += 1.4) { gb.box('h22pink', 0.12, 1, 0.12, u, 0.5, 5.5); } gb.box('h22pink', 20, 0.12, 0.12, -48, 1, 5.5);
   gb.box('h22sky', 1.2, 2.6, 1.2, -53, 1.3, 12); gb.box('h22pink', 1.1, 0.15, 4.4, -53, 1.3, 14.4, 0, -0.55); gb.box('h22sky', 0.15, 2.8, 0.15, -44, 1.4, 11); gb.box('h22sky', 0.15, 2.8, 0.15, -40, 1.4, 11); gb.box('h22sky', 4.2, 0.15, 0.15, -42, 2.8, 11);
@@ -21187,6 +21193,9 @@ function buildHood22(G, W) {
   hoodSign22(G, 'gate', () => `🏡 ${hd22('hood')}`, '#e8f5e9', 68.6, 7.2, 0, Math.PI / 2, 11); hoodSign22(G, 'gate2', () => `🏡 ${hd22('hood')}`, '#e8f5e9', 67.4, 7.2, 0, -Math.PI / 2, 11);
   const bd = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.2, 0.25), M9(0x6d4c41)); bd.position.set(70, 1.1, 9); G.add(bd); hoodSign22(G, 'edit', () => '✏️ 동네·친구 이름 정하기', '#fff8e1', 70.2, 2.4, 9, Math.PI / 2, 4.4);
   act19(W, 70.5, 9, 'hood22e', '✏️ 동네·친구 이름 정하기'); act19(W, 70.5, -9, 'info', `📖 우리 동네 이야기`);
+  // 🌉 a bridge over the river toward the station (the river was too deep to walk across)
+  for (let v = -100; v <= -44; v += 4) { gb.box('h22walk', 10, 0.3, 4.1, 40, 0.15, v); [-1, 1].forEach(sd => { gb.box('h22blue', 0.15, 1, 0.15, 40 + sd * 5, 0.7, v); }); }
+  [-1, 1].forEach(sd => gb.box('h22blue', 0.15, 0.15, 56, 40 + sd * 5, 1.2, -72)); hoodSign22(G, 'bridge', () => `🌉 ${hd22('hood')} 다리`, '#e3f2fd', 40, 3.2, -44.5, Math.PI, 7);
   gb.build(G);
   // the yellow kindergarten bus
   HOOD22.bus = bus22(G); hoodKids22();
@@ -21242,7 +21251,7 @@ function hoodFrame22(dt, now) {
   const B = HOOD22.bus; if (B) { if (B.wait > 0) { B.wait -= dt; B.stop.visible = true; } else { B.stop.visible = false; const s0 = B.s; B.s += dt * 7.5; const a = ((s0 - BUSSTOP22) % BUSLEN22 + BUSLEN22) % BUSLEN22, b = ((B.s - BUSSTOP22) % BUSLEN22 + BUSLEN22) % BUSLEN22; if (b < a) { B.lap++; B.s = BUSSTOP22; B.wait = B.lap % 3 === 0 ? 45 : 8; if (!far && Math.hypot(px + 48, pz - 39) < 40) { beep([523, 659], 0.12); toast(`🚌 ${hd22('kinder')} 노란 버스가 도착했어요! 빵빵~`); } } }
     const [u, v, a] = busAt22(B.s); B.g.position.set(u, 0.05, v); B.g.rotation.y = a; }
   if (far) return; if (!HOOD22.seen && Math.hypot(px, pz) < 90) { HOOD22.seen = true; toast(`🏡 ${hd22('hood')}에 왔어요! 친구들이 놀고 있어요. ✏️ 입구 표지판에서 이름을 바꿀 수 있어요`); }
-  const mem = pf && pf.id, tk = Date.now();
+  const mem = pf && pf.id, tk = Date.now(), ik = px > -56.5 && px < -39.5 && pz > 27 && pz < 35; if (ik !== HOOD22.inKin) { HOOD22.inKin = ik; if (ik) toast(`🌈 ${hd22('kinder')}에 들어왔어요! 알록달록 책상과 장난감이 있어요`); }
   for (const K of HOOD22.kids) {
     const d = Math.hypot(px - K.x, pz - K.z), fan = d < 16 && ((K.grp === 'k' && mem === 'small') || (K.grp === 's' && mem === 'big'));
     if (fan && d > 2.6) { const a = K.ph; K.tx = px + Math.sin(a) * 2.4 - (px - K.x) / d * 0.5; K.tz = pz + Math.cos(a) * 2.4; K.wait = 0; }
@@ -21276,6 +21285,11 @@ function openHood22() {
 setInterval(() => { if (!db || HOOD22.sub) return; try { HOOD22.sub = db.doc('world/hood22').onSnapshot(s => { if (!s.exists) return; const d = s.data(); if (!d || typeof d !== 'object') return; if (JSON.stringify(d) === JSON.stringify(HOOD22.d)) return; HOOD22.d = d; try { localStorage.setItem('fam-hood22', JSON.stringify(d)); } catch (e) {} hoodRefresh22(); }); } catch (e) { HOOD22.sub = 1; } }, 2500);
 // the ✨ 화면 panel also gets a button for it
 setTimeout(() => { const p = $('gfxPanel'); if (!p || $('v22HoodBtn')) return; const b = document.createElement('button'); b.type = 'button'; b.id = 'v22HoodBtn'; b.className = 'chip'; b.textContent = '✏️ 우리 동네·친구 이름'; b.style.margin = '6px 4px'; b.onclick = () => { p.hidden = true; openHood22(); }; p.append(b); }, 1500);
+
+strH19 = (_s => function (lx, lz, h) { const W = HOODW22; if (W.x !== undefined) { const u = lx - W.x, v = lz - W.z; if (v > -104 && v < -40 && Math.abs(u - 40) < 9) { const k = (1 - smooth19((Math.abs(u - 40) - 5) / 4)) * (v < -96 ? 1 - smooth19((v + 96) / -8) : 1); const t = W.y - h; if (t > 0 && k > 0) return t * k; } } return _s(lx, lz, h); })(strH19);
+seaCamMul = (_m => function () { const m = _m(); return HOOD22.inKin ? m * 0.4 : m; })(seaCamMul);
+// (v22 fix) the west half of the neighborhood was on old "sea" cells of the map: count the whole neighborhood (and the bridge) as land
+sdf20 = (_d => function (lx, lz) { const r = _d(lx, lz), W = HOODW22; if (r > 20 || W.x === undefined) return r; const u = lx - W.x, v = lz - W.z; if ((Math.abs(u) < 82 && Math.abs(v) < 60) || (Math.abs(u - 40) < 7 && v > -106 && v < -40)) return Math.max(r, 20); return r; })(sdf20);
 
 // ======================= v22 ④ 🧳 세계 여행사: 대륙별 관광기차 · 기차 안 망원경·책·음악·일기·노트·그림·카메라 =======================
 // 일기·노트·사진·그림은 가족 데이터(journal22/내 id)에 영구 저장돼요. 저장할 때 날짜와 시간이 같이 기록돼요.
@@ -21368,8 +21382,8 @@ function trainPhys22(dt) {
   if (TRN22.hud) { const S = A.S[Math.min(O.next, A.S.length - 1)]; TRN22.hud.firstChild.textContent = O.done ? `🏁 ${O.T.e} ${O.T.n} 여행 끝!` : `🚂 ${O.T.e} ${O.T.n} · ${O.wait > 0 ? '정차 중' : `${Math.round(O.v * 3.6)}km/h`} · 다음 역 ${S.e} ${S.n} (${O.next + 1}/${A.S.length})`; }
   return true;
 }
-v9Physics = (_v => function (dt) { if (TRN22.on && state.loc === 'travel') { try { return trainPhys22(Math.min(dt, 0.1)); } catch (e) { console.error('v22 train', e); endTour22(true); } } return _v(dt); })(v9Physics);
-physicsY = (_py => function (dt) { if (TRN22.on && state.loc === 'travel') return; return _py(dt); })(physicsY);
+// (v22 fix) travel never calls v9Physics, so the train is driven from physicsY (runs every frame)
+physicsY = (_py => function (dt) { if (TRN22.on && state.loc === 'travel') { try { trainPhys22(Math.min(dt || 0.016, 0.1)); } catch (e) { console.error('v22 train', e); endTour22(true); } return; } return _py(dt); })(physicsY);
 seaCamMul = (_m => function () { const m = _m(); return TRN22.on ? m * 2.4 : m; })(seaCamMul);
 afterMyAnim = (_a => function (dt, t) { _a(dt, t); if (TRN22.on && typeof posePerson20 === 'function') posePerson20(player, 'sit'); })(afterMyAnim);
 placeAction = (_pa => function () { if (TRN22.on) return null; if (state.loc === 'travel' && player && AG22.x !== undefined && Math.hypot(player.position.x - AG22.x, player.position.z - AG22.z) < 6) return { t: '🧳 세계 여행사', f: openAgency22 }; return _pa(); })(placeAction);
@@ -21495,6 +21509,9 @@ function readEntry22(e) {
 // buttons: travel tool row + ✨ panel
 { const cb = $('v19CampBtn'); if (cb) { const row = cb.parentElement; [['v22AgBtn', '🧳 여행사', () => openAgency22()], ['v22JrBtn', '📔 일기장', () => openJournal22()]].forEach(([id, t, f]) => { const b = document.createElement('button'); b.className = 'icon-btn'; b.id = id; b.textContent = t; b.onclick = f; row.append(b); }); } }
 setTimeout(() => { const p = $('gfxPanel'); if (!p || $('v22JrBtn2')) return; const b = document.createElement('button'); b.type = 'button'; b.id = 'v22JrBtn2'; b.className = 'chip'; b.textContent = '📔 내 일기장·노트·사진'; b.style.margin = '6px 4px'; b.onclick = () => { p.hidden = true; openJournal22(); }; p.append(b); }, 1600);
+
+// (v22 fix) getting off the dragon on a roof/wall: look for a free spot nearby instead of walking far away (it ended up in the sea)
+endPetRide = (_e => function (quiet) { try { if (V11.ride && state.loc === 'travel' && player && !walkable(player.position.x, player.position.z)) { const x0 = player.position.x, z0 = player.position.z; let ok = false; for (let r = 2; r < 160 && !ok; r += 2) for (let k = 0; k < 16 && !ok; k++) { const a = k / 16 * 6.28 + r, x = x0 + Math.sin(a) * r, z = z0 + Math.cos(a) * r, sy = state.y; state.y = Math.max(hT19(x, z), 0); if (hT19(x, z) > -1 && walkable(x, z)) { player.position.x = x; player.position.z = z; ok = true; } else state.y = sy; } } } catch (e) {} return _e.apply(this, arguments); })(endPetRide);
 
 // ======================= v22 ⑤ 룩소르 신전 · 호수/바다/산/강 이름 알림 · 산속 아늑한 동굴 (도롱뇽·박쥐·가끔 무서운 거인!) =======================
 // ---------- 🏛️ Luxor (Karnak / Luxor temple style): sphinx avenue, pylon gate, obelisks, giant statues, column hall ----------
@@ -21892,6 +21909,7 @@ Object.assign(window.__v20, { HOOD22, HOODW22, openHood22, hoodRefresh22, lines2
 Object.assign(window.__v20, { TRN22, startTour22, trainPhys22, endTour22, openAgency22, openJournal22, addEntry22, JOUR22, openDraw22, openWrite22, tourPath22, TOURS22, snapPhoto22, tr22, openTrainShop22, AG22, openBook22, readEntry22 });
 Object.assign(window.__v20, { LUXOR22, geoName22, CV22, cavesNear22, caveCell22, buildCave22, giantFrame22, giant22, FL22, hL19, LAKES19 });
 Object.assign(window.__v20, { DON22, count22, genPeople22, donate22, openDonate22, COUNTRY20, JOBS22 });
+Object.assign(window.__v20, { walkTravel19, walkable: (x, z) => walkable(x, z), endPetRide: q => endPetRide(q), V11 });
 
 window.__game = { GFX, state, chests, startGame, startDance, say, playSong, get song() { return song; }, get player() { return player; }, remotes };
 })();
