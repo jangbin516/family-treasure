@@ -432,6 +432,14 @@ body.touch .veh-pad.v20hide { display: none !important; }
 #v21Cru[hidden] { display: none; } #v21Cru .nm { font-size: 15px; color: #ffe9a0; } #v21Cru .btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; } #v21Cru .icon-btn { font-size: 15px; padding: 6px 10px; white-space: nowrap; }
 #v21Tsu { position: fixed; left: 0; right: 0; top: 0; z-index: 40; pointer-events: none; text-align: center; padding: 10px; background: linear-gradient(rgba(220,30,30,.85), rgba(220,30,30,0)); color: #fff; font: 22px Jua, sans-serif; animation: v21blink 0.8s infinite; }
 #v21Tsu[hidden] { display: none; } @keyframes v21blink { 50% { opacity: .45; } }
+/* v22 fix: tablets — 100vh is taller than the visible browser area, so big windows hid their ✕ button */
+.v16-card { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+@supports not (height: 100dvh) { .v16-card { max-height: calc(var(--vh22, 1vh) * 100 - 20px); } }
+.v16-x { position: sticky; top: 0; float: right; margin: -4px -6px 4px 8px; z-index: 5; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.v16-card h3 { margin-right: 4px; }
+#v11Help, #v11Loot { max-height: calc(100dvh - 90px); }
+body.touch #v14Pick { max-height: calc(100dvh - 80px); }
+#v22FsBtn { min-width: 40px; }
 
 </style></head><body>
 <title>우리 가족 보물섬</title>
@@ -21814,6 +21822,20 @@ function clusterProps22(lx, lz) {
   }
 }
 travelFrame19 = (_f => function (dt, T, now) { const r = _f.apply(this, arguments); try { if (player && state.loc === 'travel' && (!DON22.pat || performance.now() > DON22.pat)) { DON22.pat = performance.now() + 1500; clusterProps22(player.position.x - TRV.x, player.position.z - TRV.z); } } catch (e) { if ((DON22.err = (DON22.err || 0) + 1) < 4) console.error('v22 props', e); } return r; })(travelFrame19);
+
+// ======================= v22 ⑦ 태블릿: 창 높이 맞추기 + ⛶ 전체화면 버튼 =======================
+const setVh22 = () => document.documentElement.style.setProperty('--vh22', (window.innerHeight * 0.01) + 'px'); setVh22(); addEventListener('resize', setVh22);
+function fsEl22() { return document.fullscreenElement || document.webkitFullscreenElement; }
+function toggleFs22() {
+  const d = document.documentElement;
+  if (fsEl22()) { (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document); return; }
+  const req = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (!req) { toast('이 브라우저는 전체화면 버튼을 지원하지 않아요. 공유 버튼 → "홈 화면에 추가"로 앱처럼 열면 화면이 꽉 차요 📱'); return; }
+  try { const p = req.call(d, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => toast('전체화면을 열지 못했어요. "홈 화면에 추가"로 열어 보세요 📱')); } catch (e) { toast('전체화면을 열지 못했어요. "홈 화면에 추가"로 열어 보세요 📱'); }
+}
+const fsSync22 = () => { const b = $('v22FsBtn'); if (b) b.textContent = fsEl22() ? '↙️' : '⛶'; setTimeout(setVh22, 300); };
+document.addEventListener('fullscreenchange', fsSync22); document.addEventListener('webkitfullscreenchange', fsSync22);
+{ const g = $('gfxBtn'); if (g && !$('v22FsBtn')) { const b = document.createElement('button'); b.className = 'icon-btn'; b.id = 'v22FsBtn'; b.type = 'button'; b.title = '전체화면'; b.setAttribute('aria-label', '전체화면'); b.textContent = '⛶'; b.onclick = toggleFs22; g.parentElement.insertBefore(b, g.nextSibling); } }
 
 // ======================= v19 ⑨ 매 프레임 · 저장 · 행동 버튼 =======================
 cleanBag = (_cb => function (v) {
