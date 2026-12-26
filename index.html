@@ -441,6 +441,60 @@ body.touch .veh-pad.v20hide { display: none !important; }
 body.touch #v14Pick { max-height: calc(100dvh - 80px); }
 #v22FsBtn { min-width: 40px; }
 
+/* ===== v23: royal dragons look royal, trading ===== */
+@keyframes v23shine { 0% { transform: translateX(-130%) skewX(-18deg); } 55%, 100% { transform: translateX(230%) skewX(-18deg); } }
+@keyframes v23gold { to { background-position: 300% 0, 0 0; } }
+@keyframes v23glow { 50% { box-shadow: 0 0 22px rgba(255,200,40,.95), 0 0 44px rgba(171,71,188,.55); } }
+@keyframes v23spin { to { transform: rotate(360deg); } }
+.v23-pic { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 16px; background: radial-gradient(circle at 50% 35%, #ffffff, #dfe7ee); font-size: 34px; }
+.v23-pic img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
+.v23-pic.g1 { background: radial-gradient(circle at 50% 35%, #e3fbff, #4cc9e8); }
+.v23-pic.g2 { overflow: hidden; border: 3px solid #ffd34d; background: radial-gradient(circle at 50% 40%, #b85cff, #4a0d78 72%); box-shadow: 0 0 12px #ffc400, inset 0 0 12px rgba(255,220,120,.7); }
+.v23-pic.g2::before { content: ''; position: absolute; inset: -40%; background: repeating-conic-gradient(rgba(255,214,90,.6) 0 9deg, transparent 9deg 30deg); animation: v23spin 14s linear infinite; }
+/* 내 드래곤 카드 */
+.v17-card .top .e { flex: none; } .v17-card .top .v23-pic { width: 84px; height: 84px; }
+.v17-card.g2, .item.v23-drg.g2 { position: relative; overflow: hidden; border: 4px solid transparent; color: #fff3cf; background: linear-gradient(90deg, #a86a00, #ffe89a, #ffc400, #fff8d0, #ffc400, #ffe89a, #a86a00) 0 0 / 300% 100% border-box, linear-gradient(#000, #000); background-clip: border-box; animation: v23gold 7s linear infinite, v23glow 2.6s ease-in-out infinite; box-shadow: 0 0 14px rgba(255,200,40,.7), 0 0 30px rgba(171,71,188,.35); isolation: isolate; }
+.v17-card.g2::before, .item.v23-drg.g2::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 13px; background: radial-gradient(circle at 12% 18%, rgba(255,232,150,.9) 0 1.5px, transparent 2.5px), radial-gradient(circle at 82% 26%, rgba(255,255,255,.95) 0 1.5px, transparent 2.5px), radial-gradient(circle at 62% 72%, rgba(255,232,150,.9) 0 2px, transparent 3px), radial-gradient(circle at 30% 84%, rgba(255,255,255,.8) 0 1.5px, transparent 2.5px), radial-gradient(circle at 92% 82%, rgba(255,232,150,.9) 0 1.5px, transparent 2.5px), linear-gradient(135deg, #6a1b9a, #2a0845 55%, #5a1480); }
+.v17-card.g2::after, .item.v23-drg.g2::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 38%; background: linear-gradient(90deg, transparent, rgba(255,240,180,.42), transparent); animation: v23shine 3.6s ease-in-out infinite; pointer-events: none; }
+.v17-card.g2 .nm b, .item.v23-drg.g2 b { background: linear-gradient(#fffbe0, #ffd34d 60%, #ffab00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 #3a0060); }
+.v17-card.g2 .nm b { font-size: 24px; } .v17-card.g2 .nm small, .item.v23-drg.g2 small { color: #f0d9ff; }
+.v17-card.g2 .xp { background: #1d0533; box-shadow: inset 0 0 0 1px #ffd34d; } .v17-card.g2 .xp i { background: linear-gradient(90deg, #ff8f00, #ffd54f, #fff3b0); } .v17-card.g2 .xp span { color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.v17-card.g2 .abs span { background: rgba(255,214,90,.16); border: 1px solid #ffd34d; color: #ffe9a8; } .v17-card.g2 .abs small { color: #e3c8f5; }
+.v23-ribbon { margin: -10px -12px 8px; padding: 5px 0; text-align: center; font-size: 17px; letter-spacing: 2px; color: #4a2500; background: linear-gradient(90deg, #a86a00, #ffd34d 20%, #fff8d0 50%, #ffd34d 80%, #a86a00); }
+.item.v23-drg .ric { width: auto; height: auto; background: none; }
+/* 위쪽 레벨 칩: 5마리 */
+#v17Chip { max-width: calc(100vw - 16px); gap: 5px; }
+#v17Chip .c.g2 { position: relative; overflow: hidden; padding: 1px 5px 3px; border-radius: 9px; border: 1.5px solid #ffd34d; background: linear-gradient(135deg, #7b1fa2, #38006b); box-shadow: 0 0 8px #ffc400; }
+#v17Chip .c.g2 b { color: #ffe89a; text-shadow: 0 1px 2px #000; } #v17Chip .c.g2 i { background: #1d0533; }
+#v17Chip .c.g2::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,248,208,.6), transparent); animation: v23shine 3s ease-in-out infinite; }
+@media (max-width: 560px) { #v17Chip { padding: 3px 5px; gap: 3px; } #v17Chip .c { min-width: 0; } #v17Chip .c b { font-size: 12.5px; } #v17Chip .c i { width: 44px; } }
+/* 교환 */
+#v23TradeBtn { position: relative; } #v23Badge { position: absolute; right: -5px; top: -7px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: #ff1744; color: #fff; font: 14px/20px Jua, sans-serif; text-align: center; } #v23Badge[hidden] { display: none; }
+@media (max-width: 760px) { #v23TradeBtn .gfx-word { display: none; } }
+.v23-h { margin: 12px 0 6px; font-size: 18px; color: #1d3557; } .v23-to { align-self: center; font-size: 20px; }
+.v23-row { box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; margin: 6px 0; padding: 9px 12px; border: 3px solid #dee2e6; border-radius: 16px; background: #fff; text-align: left; font-family: Jua, sans-serif; color: #1d3557; }
+.v23-row.new { border-color: #ff8fab; background: #fff0f5; cursor: pointer; } .v23-row .e { font-size: 32px; } .v23-row .t { flex: 1; min-width: 0; } .v23-row b { display: block; font-weight: 400; font-size: 18px; } .v23-row small { display: block; font-size: 14px; color: #6c757d; } .v23-row .go { padding: 8px 14px; border-radius: 12px; background: #e76f51; color: #fff; font-size: 17px; }
+.v16-no:disabled { opacity: .45; }
+.v23-make { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .v23-col { min-width: 0; padding: 4px 8px 8px; border-radius: 16px; background: #eaf6ff; } .v23-col.want { background: #fff0e6; }
+.v23-tabs { display: flex; gap: 4px; margin-bottom: 6px; } .v23-tabs button { flex: 1; padding: 8px 2px; border: 0; border-radius: 10px; background: rgba(255,255,255,.75); font: 14px Jua, sans-serif; color: #1d3557; cursor: pointer; white-space: nowrap; } .v23-tabs button.on { background: #1d3557; color: #fff; }
+.v23-pick { max-height: 40vh; overflow-y: auto; padding: 4px; } #v23Body .items, #v23OfferB .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+#v23Body .item, #v23OfferB .item { position: relative; min-width: 0; } #v23Body .item b, #v23OfferB .item b { font-size: 15px; } #v23Body .item small, #v23OfferB .item small { font-size: 12px; }
+.v23-still { cursor: default; } .v23-n { position: absolute; left: 6px; top: 4px; z-index: 2; font-size: 15px; color: #e76f51; } .v23-ck { position: absolute; right: 5px; top: 5px; z-index: 3; min-width: 26px; height: 26px; padding: 0 4px; border-radius: 13px; background: #2a9d8f; color: #fff; font-size: 17px; line-height: 26px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+#v23Body .item.on { outline: 4px solid #2a9d8f; outline-offset: -1px; }
+.v23-none { grid-column: 1 / -1; padding: 16px 4px; text-align: center; color: #868e96; font-size: 16px; }
+.v23-foot { position: sticky; bottom: -14px; z-index: 4; margin: 10px -4px -4px; padding: 8px 4px; background: #fffaf0; } .v23-foot .v16-go { margin-top: 6px; } .v23-sum { font-size: 15px; max-height: 3.9em; overflow-y: auto; }
+#v23OfferB { clear: both; } .v23-pair { display: flex; align-items: center; gap: 8px; } .v23-side { flex: 1; min-width: 0; padding: 8px; border-radius: 16px; background: #eaf6ff; } .v23-side:last-child { background: #fff0e6; } .v23-lab { margin-bottom: 6px; font-size: 17px; text-align: center; } .v23-arrow { font-size: 30px; color: #e76f51; }
+.v23-ans { display: flex; gap: 10px; margin-top: 12px; } .v23-ans .v16-go { flex: 2; margin: 0; } .v23-ans .v16-no { flex: 1; }
+@media (max-width: 560px) { .v23-make { grid-template-columns: 1fr; } .v23-pick { max-height: 27vh; } .v23-pair { flex-direction: column; } .v23-side { width: 100%; box-sizing: border-box; } .v23-arrow { transform: rotate(90deg); line-height: 1; } .v23-tabs button { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .v17-card.g2, .item.v23-drg.g2, .v17-card.g2::after, .item.v23-drg.g2::after, #v17Chip .c.g2::after, .v23-pic.g2::before { animation: none; } }
+/* 휴대폰 세로: 칩이 위쪽 버튼을 가리지 않게 지도 아래로 (왕족섬·전쟁섬은 왼쪽) */
+@media (max-width: 560px) {
+  #v17Chip { left: auto; right: 8px; transform: none; top: calc(env(safe-area-inset-top, 0px) + 274px); flex-wrap: wrap; justify-content: flex-end; width: 168px; box-sizing: border-box; border: 0; background: none; box-shadow: none; padding: 0; }
+  #v17Chip .c { width: 50px; box-sizing: border-box; padding: 1px 2px 3px; border-radius: 9px; background: rgba(255,250,240,.9); border: 1.5px solid rgba(29,53,87,.3); } #v17Chip .c.g2 { padding: 1px 2px 3px; } #v17Chip .c i { width: 40px; }
+  body.v17roy #v17Chip { right: auto; left: 8px; top: calc(env(safe-area-inset-top, 0px) + 246px); justify-content: flex-start; }
+  body.v11war #v17Chip { right: auto; left: 8px; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 238px); justify-content: flex-start; }
+}
+
 </style></head><body>
 <title>우리 가족 보물섬</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -849,6 +903,7 @@ body.night kbd { background: rgba(40,60,130,.9); color: #fff; border-color: rgba
     <button class="icon-btn" id="hintBtn" aria-pressed="true" title="보물 쪽을 가리키는 화살표">화살표</button>
     <button class="icon-btn" id="callBtn" hidden>📞 전화</button>
     <button class="icon-btn" id="v16SendBtn" hidden title="가족에게 돈 보내기" aria-label="가족에게 돈 보내기">💸<span class="gfx-word"> 돈 보내기</span></button>
+    <button class="icon-btn" id="v23TradeBtn" hidden title="가족과 교환하기" aria-label="가족과 교환하기">🤝<span class="gfx-word"> 교환</span><i id="v23Badge" hidden></i></button>
     <button class="icon-btn" id="v11WarBtn" hidden title="전쟁 메뉴" aria-label="전쟁 메뉴">⚔️<span class="gfx-word"> 전쟁</span></button>
     <button class="icon-btn" id="gfxBtn" aria-pressed="false" title="화면 꾸미기" aria-label="화면 꾸미기">✨<span class="gfx-word"> 화면</span></button>
     <button class="icon-btn" id="menuBtn" title="처음 화면으로">처음으로</button>
@@ -1009,7 +1064,7 @@ body.night kbd { background: rgba(40,60,130,.9); color: #fff; border-color: rgba
 <div id="v17Drg" class="v16-ov" hidden role="dialog" aria-label="내 드래곤">
   <div class="v16-card v17-wide">
     <button class="v16-x" id="v17DrgX" aria-label="닫기">✕</button>
-    <h3>🐲 내 드래곤 <small>같이 다니기 3마리 · 레벨 끝없음</small></h3>
+    <h3>🐲 내 드래곤 <small>같이 다니기 5마리 · 레벨 끝없음</small></h3>
     <div id="v17DrgList"></div>
     <div class="v16-lab">🥚 우리 집 알 (하늘섬 집 앞 둥지에서 부화해요)</div>
     <div id="v17Eggs"></div>
@@ -1054,6 +1109,21 @@ body.night kbd { background: rgba(40,60,130,.9); color: #fff; border-color: rgba
 <button id="v20JumpBtn" class="icon-btn v20-jumpbtn" hidden>🌍 순간이동</button>
 <div id="v20Fly" class="v20-fly" hidden><button class="icon-btn" id="v20FlyUp">⬆️<small>올라가기</small></button><button class="icon-btn" id="v20FlyDown">⬇️<small>내려가기</small></button><button class="icon-btn v20-rocket" id="v20FlyRocket">🚀<small>하늘 높이</small></button></div>
 <div id="v21Tsu" hidden>🚨 쓰나미 경보! 높은 곳으로 피하세요! 🌊</div>
+
+<div id="v23Trade" class="v16-ov" hidden role="dialog" aria-label="가족과 교환하기">
+  <div class="v16-card v17-wide">
+    <button class="v16-x" id="v23X" aria-label="닫기">✕</button>
+    <h3>🤝 가족과 교환하기</h3>
+    <div id="v23Body"></div>
+  </div>
+</div>
+<div id="v23Offer" class="v16-ov" hidden role="dialog" aria-label="교환 신청이 왔어요">
+  <div class="v16-card v17-wide">
+    <button class="v16-x" id="v23OfferX" aria-label="나중에">✕</button>
+    <h3 id="v23OfferT"></h3>
+    <div id="v23OfferB"></div>
+  </div>
+</div>
 
 <div id="v16Send" class="v16-ov" hidden role="dialog" aria-label="가족에게 돈 보내기">
   <div class="v16-card">
@@ -1279,6 +1349,8 @@ async function firebaseCaps() {
   const db = {
     doc: path => ({
       set: obj => ref(path).set({ j: JSON.stringify(obj) }),
+      tx: fn => new Promise((ok, no) => ref(path).transaction(cur => { const v = fn(cur ? parse(cur.j) : null); return v === undefined ? undefined : v === null ? null : { j: JSON.stringify(v) }; }, (e, done, s) => (e ? no(e) : ok({ ok: done, v: s && s.exists() ? parse((s.val() || {}).j) : null })), false)),
+      del: () => ref(path).remove(),
       onSnapshot(cb, err) { const f = s => cb({ exists: s.exists(), data: () => (s.exists() ? parse((s.val() || {}).j) : undefined) }); ref(path).on('value', f, err); return () => ref(path).off('value', f); },
     }),
     collection: name => ({
@@ -4117,6 +4189,7 @@ function v6Db() {
   db.collection('bags').onSnapshot(snap => {
     const seen = new Set();
     snap.docs.forEach(doc => { if (!bags[doc.id]) return; seen.add(doc.id); if (pf && doc.id === pf.id && Date.now() < bagPending) return; bags[doc.id] = cleanBag(doc.data()); try { localStorage.setItem('fam-bag-' + doc.id, JSON.stringify(bags[doc.id])); } catch (e) {} });
+    state.bagsIn = true;
     if (!migrated) { migrated = true; FAMILY.forEach(f => { const b = bags[f.id]; if (!seen.has(f.id) && (walletValue(b) || b.pet || b.weapons.length)) db.doc('bags/' + f.id).set(JSON.parse(JSON.stringify(b))).catch(() => {}); }); }
     renderWallet(); if (player) { syncMyPet(); equipWeapon(); }
   }, () => {});
@@ -10978,7 +11051,7 @@ const LOOT_G = [
 const lootName = (ti, gi) => `${LOOT_G[gi].n} ${LOOT_T[ti].n}`;
 function rollGrade() { let r = Math.random() * 100; for (let i = 0; i < LOOT_G.length; i++) { r -= LOOT_G[i].p; if (r < 0) return i; } return 0; }
 function cleanLoot(v, b) {
-  if (Array.isArray(v.loot)) b.loot = v.loot.filter(x => Array.isArray(x) && LOOT_T[x[0] | 0] && LOOT_G[x[1] | 0] && x[0] >= 0 && x[1] >= 0).map(x => [x[0] | 0, x[1] | 0]).slice(0, 80);
+  if (Array.isArray(v.loot)) b.loot = v.loot.filter(x => Array.isArray(x) && LOOT_T[x[0] | 0] && LOOT_G[x[1] | 0] && x[0] >= 0 && x[1] >= 0).map(x => [x[0] | 0, x[1] | 0]).slice(0, 240);
   if (b.loot && Number.isInteger(v.lootOn) && v.lootOn >= 0 && v.lootOn < b.loot.length) b.lootOn = v.lootOn;
   if (v.pdrg && typeof v.pdrg === 'object') { const xp = Math.floor(+v.pdrg.xp); b.pdrg = { xp: xp > 0 && xp < 1e10 ? xp : 0 }; }
   return b;
@@ -13789,7 +13862,7 @@ function yard15(id) {
 }
 function updateHome15(dt, T) {
   const here = state.loc === 'sky' && state.playing, want = new Set();
-  if (here) FAMILY.forEach(f => { const b = bags[f.id]; if (!b) return; (b.pets || []).forEach((id, i) => want.add(`${f.id}|d|${i}|${id}`)); (b.pdhome || []).forEach((d, i) => want.add(`${f.id}|g|${i}|${pdKind15(b, d)}|${pdLevel(d.xp)}`)); });
+  if (here) FAMILY.forEach(f => { const b = bags[f.id]; if (!b) return; (b.pets || []).forEach((id, i) => want.add(`${f.id}|d|${i}|${id}`)); (b.pdhome || []).forEach((d, i) => want.add(`${f.id}|g|${i}|${pdKind15(b, d)}|${pdLevel(d.xp)}|${grade17(d)}`)); });
   for (const [k, H] of PETS15.home) if (!want.has(k)) { scene.remove(H.o); if (H.tag) scene.remove(H.tag); PETS15.home.delete(k); }
   if (!here) return;
   want.forEach(k => {
@@ -14646,7 +14719,7 @@ makeDrg = (_md => function (kind, cute) { const o = _md(kind, cute); try { decoD
 // ---------- dragon data: level without end, grade, abilities ----------
 for (let lv = PD_XP.length + 1; lv <= 999; lv++) { const i = lv - 10; PD_XP.push(PD_XP[lv - 2] + 5000000 + i * 1000000); PD_DMG.push(10000 + i * 1200); }
 const drgOf17 = slot => { const b = myBag(); return b ? b[slot] : null; };
-const slots17 = ['pdrg', 'pdrg2', 'pdrg3'];
+const slots17 = ['pdrg', 'pdrg2', 'pdrg3', 'pdrg4', 'pdrg5'];
 function grade17(d) { return d && d.g > 0 ? Math.min(2, d.g | 0) : 0; }
 function abs17(d) { if (!d) return []; if (Array.isArray(d.ab) && d.ab.length) return d.ab; const k = d.k || 'ember'; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) | 0; return [AB17_RAND[Math.abs(h) % AB17_RAND.length]]; }
 const has17 = (d, a) => abs17(d).includes(a);
@@ -14687,7 +14760,7 @@ seaSpeedMul = (_sm => function () { const m = _sm(); if (V11.ride && anyAb17('sk
 cleanBag = (_cb => function (v) {
   const b = _cb(v); if (!v || typeof v !== 'object') return b;
   const cd = d => { if (!d || typeof d !== 'object') return null; const xp = Math.floor(+d.xp); const o = { xp: xp > 0 && xp < 1e15 ? xp : 0, k: PD_KINDS.includes(d.k) ? d.k : '' }; const g = d.g | 0; if (g > 0 && g <= 2) o.g = g; if (Array.isArray(d.ab)) { const ab = d.ab.filter(a => AB17[a]).slice(0, 5); if (ab.length) o.ab = ab; } const e = +d.egg; if (e > 0 && e < 1e14) o.egg = e; return o; };
-  ['pdrg', 'pdrg2', 'pdrg3'].forEach(s => { if (v[s]) { const d = cd(v[s]); if (d) b[s] = d; else delete b[s]; } });
+  slots17.forEach(s => { if (v[s]) { const d = cd(v[s]); if (d) b[s] = d; else delete b[s]; } });
   if (Array.isArray(v.pdhome)) b.pdhome = v.pdhome.map(cd).filter(Boolean).slice(0, 40);
   if (Array.isArray(v.eggs17)) b.eggs17 = v.eggs17.filter(e => e && +e.t > 0).map(e => ({ t: +e.t, g: Math.max(0, Math.min(2, e.g | 0)), p: PD_KINDS.includes(e.p) ? e.p : '', w: Math.max(0, Math.min(1e7, +e.w || 0)) })).slice(0, 12);
   if (v.roy && typeof v.roy === 'object') { b.roy = {}; for (const k in v.roy) if (R17M[k]) { const h = Math.floor(+v.roy[k]); if (h >= 0 && h < 1e9) b.roy[k] = h; } }
@@ -14697,17 +14770,17 @@ cleanBag = (_cb => function (v) {
 })(cleanBag);
 
 // ---------- dragon shapes for the shop (일반) ----------
-allDrgs15 = b => [b.pdrg, b.pdrg2, b.pdrg3, ...(b.pdhome || [])].filter(Boolean);
+allDrgs15 = b => [...slots17.map(s => b[s]), ...(b.pdhome || [])].filter(Boolean);
 nextDrgKind15 = function (b) { const own = new Set(allDrgs15(b).map(d => pdKind15(b, d))); const free = SHOP_K17.filter(k => !own.has(k)); const L = free.length ? free : SHOP_K17; return L[Math.floor(Math.random() * L.length)]; };
 function addDragon17(d, why) {
   const b = myBag(); let where = 'home';
-  if (!b.pdrg) { b.pdrg = d; where = 'pdrg'; } else if (!b.pdrg2) { b.pdrg2 = d; where = 'pdrg2'; } else if (!b.pdrg3) { b.pdrg3 = d; where = 'pdrg3'; } else b.pdhome = (b.pdhome || []).concat([d]);
+  const free = slots17.find(s => !b[s]); if (free) { b[free] = d; where = free; } else b.pdhome = (b.pdhome || []).concat([d]);
   saveBag(); sendPresence(true); return where;
 }
 buyPetDrg = function () {
   const b = myBag(); if (walletValue(b) < PD_PRICE) { needMore(PD_PRICE); return; }
-  const k = nextDrgKind15(b), full = !!(b.pdrg && b.pdrg2 && b.pdrg3);
-  askBuy(`🐲 아기 드래곤(${kindName17(k)}, 일반 등급)을 ${fmtWon(PD_PRICE)}에 살까요?\n` + (full ? '드래곤은 3마리까지 데리고 다녀요. 새 드래곤은 우리 집 위를 날아다니며 놀아요!' : '같이 다니며 싸우고, 공격할수록 자라요. Lv.5가 되면 타고 날 수 있어요!'), () => {
+  const k = nextDrgKind15(b), full = slots17.every(s => b[s]);
+  askBuy(`🐲 아기 드래곤(${kindName17(k)}, 일반 등급)을 ${fmtWon(PD_PRICE)}에 살까요?\n` + (full ? '드래곤은 5마리까지 데리고 다녀요. 새 드래곤은 우리 집 위를 날아다니며 놀아요!' : '같이 다니며 싸우고, 공격할수록 자라요. Lv.5가 되면 타고 날 수 있어요!'), () => {
     if (!pay(PD_PRICE)) { needMore(PD_PRICE); return; } const d = { xp: 0, k, ab: randAbs17(1) };
     const w = addDragon17(d);
     showReward(w === 'home' ? '새 드래곤! 우리 집에서 놀아요' : '새 가족! 아기 드래곤', [{ e: '🐲', name: `${kindName17(k)} Lv.1 · 일반` }, { e: '✨', name: `능력: ${AB17[d.ab[0]].n}` }, { e: w === 'home' ? '🏠' : '🚶', name: w === 'home' ? `하늘섬 ${homeName15()}에서 날아다녀요` : '나랑 같이 다녀요' }], 4200); if (player) hearts(player.position, 10); renderStore();
@@ -14715,8 +14788,8 @@ buyPetDrg = function () {
 };
 function swap17(w, i) {
   const b = myBag(); b.pdhome = b.pdhome || []; if (V11.ride) endPetRide(true);
-  if (w === 'home') { const d = b.pdhome[i]; const free = slots17.find(s => !b[s]); if (free) { b[free] = d; b.pdhome.splice(i, 1); toast(`${kindName17(pdKind15(b, d))}가 같이 다녀요!`); } else { b.pdhome[i] = b.pdrg3; b.pdrg3 = d; toast(`${kindName17(pdKind15(b, d))}가 같이 다니고, 다른 드래곤은 집에 갔어요`); } }
-  else { const d = b[w]; if (!d) return; if (!d.k) d.k = pdKind15(b, d); b.pdhome.push(d); delete b[w]; if (w === 'pdrg' && b.pdrg2) { b.pdrg = b.pdrg2; delete b.pdrg2; } if (!b.pdrg2 && b.pdrg3) { b.pdrg2 = b.pdrg3; delete b.pdrg3; } toast('드래곤을 집으로 보냈어요. 하늘섬 우리 집 위를 날아다녀요!'); }
+  if (w === 'home') { const d = b.pdhome[i]; const free = slots17.find(s => !b[s]); if (free) { b[free] = d; b.pdhome.splice(i, 1); toast(`${kindName17(pdKind15(b, d))}가 같이 다녀요!`); } else { b.pdhome[i] = b.pdrg5; b.pdrg5 = d; toast(`${kindName17(pdKind15(b, d))}가 같이 다니고, 다른 드래곤은 집에 갔어요`); } }
+  else { const d = b[w]; if (!d) return; if (!d.k) d.k = pdKind15(b, d); b.pdhome.push(d); delete b[w]; compact23(b); toast('드래곤을 집으로 보냈어요. 하늘섬 우리 집 위를 날아다녀요!'); }
   saveBag(); sendPresence(true); renderStore(); if (!$('v17Drg').hidden) openDrg17();
 }
 swapDrg15 = swap17;
@@ -14730,11 +14803,11 @@ renderPetShop15 = function () {
   const dogs = [], drgs = [];
   if (b.pet) dogs.push(['pet', b.pet]); if (b.pet2) dogs.push(['pet2', b.pet2]); (b.pets || []).forEach((id, i) => dogs.push(['home', id, i]));
   slots17.forEach(s => { if (b[s]) drgs.push([s, b[s]]); }); (b.pdhome || []).forEach((d, i) => drgs.push(['home', d, i]));
-  if (dogs.length || drgs.length) petSec15(box, `🐾 내 애완동물 · 같이 다니기는 강아지 2마리, 드래곤 3마리까지 (눌러서 바꿔요)`);
+  if (dogs.length || drgs.length) petSec15(box, `🐾 내 애완동물 · 같이 다니기는 강아지 2마리, 드래곤 5마리까지 (눌러서 바꿔요)`);
   dogs.forEach(([w, id, i]) => box.append(itemBtn(w === 'home' ? '🏠' : '🚶', PET[id].name, w === 'home' ? '집에서 놀아요 · 눌러서 데리고 다니기' : '같이 다녀요 · 눌러서 집에 보내기', () => swapDog15(w, i), { color: PET[id].c, on: w !== 'home' })));
   drgs.forEach(([w, d, i]) => { const k = pdKind15(b, d); box.append(itemBtn(w === 'home' ? '🏠' : '🐲', drgLine17(b, d), (w === 'home' ? '집 위를 날아요 · 눌러서 데리고 다니기' : '같이 다녀요 · 눌러서 집에 보내기') + ` · ${G17[grade17(d)].n} 등급`, () => swap17(w, i), { color: (DRG_KINDS[k] || DRG_KINDS.ember).c, on: w !== 'home' })); });
   box.append(itemBtn('📖', '내 드래곤 자세히 보기', '레벨·능력·알 낳기', () => { closeStore(); openDrg17(); }));
-  $('storeNote').textContent = '강아지는 2마리, 드래곤은 3마리까지 같이 다녀요. 드래곤은 레벨 끝이 없고 클수록 커지고 화려해져요. Lv.10부터 알을 낳아요!';
+  $('storeNote').textContent = '강아지는 2마리, 드래곤은 5마리까지 같이 다녀요. 드래곤은 레벨 끝이 없고 클수록 커지고 화려해져요. Lv.10부터 알을 낳아요!';
 };
 function closeStore() { try { $('store').hidden = true; } catch (e) {} }
 
@@ -14743,7 +14816,7 @@ myPetDrg = function () { const b = myBag(); if (!b || !b.pdrg || !pf) return nul
 // when the first dragon is too small to ride, ride another one that can (it swaps places)
 function canRideAny17() { const b = myBag(); return !!b && slots17.some(s => b[s] && pdLevel(b[s].xp) >= 5); }
 togglePetRide = (_tr => function () {
-  if (!V11.ride) { const b = myBag(); if (b && b.pdrg && pdLevel(b.pdrg.xp) < 5) { const s = ['pdrg2', 'pdrg3'].find(s => b[s] && pdLevel(b[s].xp) >= 5); if (s) { const t = b.pdrg; b.pdrg = b[s]; b[s] = t; saveBag(); if (PETD.o) { scene.remove(PETD.o); PETD.o = null; } } } }
+  if (!V11.ride) { const b = myBag(); if (b && b.pdrg && pdLevel(b.pdrg.xp) < 5) { const s = slots17.slice(1).find(s => b[s] && pdLevel(b[s].xp) >= 5); if (s) { const t = b.pdrg; b.pdrg = b[s]; b[s] = t; saveBag(); if (PETD.o) { scene.remove(PETD.o); PETD.o = null; } } } }
   return _tr();
 })(togglePetRide);
 
@@ -14798,7 +14871,7 @@ function updateRemoteDrg3_17(dt, T) {
 }
 
 // ---------- level tags over every dragon + more and more beautiful effects as the level goes up ----------
-function myDrgObjs17() { const b = myBag(), out = []; if (!b) return out; if (b.pdrg && PETD.o && PETD.o.visible) out.push([b.pdrg, PETD.o]); if (b.pdrg2 && PETS15.drg2.o && PETS15.drg2.o.visible) out.push([b.pdrg2, PETS15.drg2.o]); if (b.pdrg3 && V17.d3.o && V17.d3.o.visible) out.push([b.pdrg3, V17.d3.o]); return out; }
+function myDrgObjs17() { const b = myBag(), out = []; if (!b) return out; if (b.pdrg && PETD.o && PETD.o.visible) out.push([b.pdrg, PETD.o]); if (b.pdrg2 && PETS15.drg2.o && PETS15.drg2.o.visible) out.push([b.pdrg2, PETS15.drg2.o]); if (b.pdrg3 && V17.d3.o && V17.d3.o.visible) out.push([b.pdrg3, V17.d3.o]); more23(b).forEach(([d, D]) => { if (d && D.o && D.o.visible) out.push([d, D.o]); }); return out; }
 function tierCol17(d, T, i) { const g = grade17(d), lv = pdLevel(d.xp); if (lv >= 30) { _pc.setHSL((T * 0.25 + (i || 0) * 0.13) % 1, 1, 0.6); return _pc.getHex(); } if (g) return G17[g].hex; const P = DRG_KINDS[d.k] || DRG_KINDS.ember; return P.fire || 0xffd166; }
 function auraFor17(o, d, T, dt) {
   const lv = pdLevel(d.xp), g = grade17(d), tier = lv >= 100 ? 7 : lv >= 50 ? 6 : lv >= 30 ? 5 : lv >= 20 ? 4 : lv >= 15 ? 3 : lv >= 10 ? 2 : lv >= 5 ? 1 : 0, key = tier + ':' + g;
@@ -14810,7 +14883,7 @@ function auraFor17(o, d, T, dt) {
     for (let i = 0; i < n; i++) { const s = glowSprite(0xffffff, 1.1 + tier * 0.15, 0.95); G.add(s); A.orbs.push(s); }
     if (tier >= 2) { const r = new THREE.Mesh(fxRingGeo, addM(0xffffff, 0.6)); r.position.y = -0.2; r.scale.setScalar(4.2); G.add(r); A.rings.push(r); }
     if (tier >= 4) { const r = new THREE.Mesh(fxRingGeo, addM(0xffffff, 0.45)); r.position.y = 0.4; r.scale.setScalar(5.6); G.add(r); A.rings.push(r); }
-    if (tier >= 4 || g === 2) { const cr = new THREE.Group(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, c = new THREE.Mesh(unitCone, new THREE.MeshBasicMaterial({ color: g === 2 ? 0xffd700 : 0xffffff })); c.scale.set(0.16, 0.6, 0.16); c.position.set(Math.cos(a) * 0.55, 0.3, Math.sin(a) * 0.55); cr.add(c); } const band = new THREE.Mesh(fxRingGeo, new THREE.MeshBasicMaterial({ color: g === 2 ? 0xffd700 : 0xffffff, side: THREE.DoubleSide })); band.scale.setScalar(0.6); cr.add(band); cr.position.set(0, 4.3, 1.6); G.add(cr); A.crown = cr; }
+    if (tier >= 4 && g !== 2) { const cr = new THREE.Group(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, c = new THREE.Mesh(unitCone, new THREE.MeshBasicMaterial({ color: g === 2 ? 0xffd700 : 0xffffff })); c.scale.set(0.16, 0.6, 0.16); c.position.set(Math.cos(a) * 0.55, 0.3, Math.sin(a) * 0.55); cr.add(c); } const band = new THREE.Mesh(fxRingGeo, new THREE.MeshBasicMaterial({ color: g === 2 ? 0xffd700 : 0xffffff, side: THREE.DoubleSide })); band.scale.setScalar(0.6); cr.add(band); cr.position.set(0, 4.3, 1.6); G.add(cr); A.crown = cr; }
     if (tier >= 6) { const h = glowSprite(0xffffff, 14, 0.25); h.position.y = 2; G.add(h); A.halo = h; }
   }
   const sp = 1.2 + A.tier * 0.25, R = 3.2 + A.tier * 0.35;
@@ -14826,9 +14899,9 @@ function auraFor17(o, d, T, dt) {
 function updateTags17(T, dt) {
   const list = myDrgObjs17(), seen = new Set();
   list.forEach(([d, o], i) => {
-    const lv = pdLevel(d.xp), g = grade17(d), txt = `${G17[g].e} Lv.${lv}`, key = 'm' + i; seen.add(key);
-    let t = V17.tags.get(key); if (!t || t.txt !== txt) { if (t) scene.remove(t.s); const s = textSprite(txt, G17[g].c, 3.2); s.renderOrder = 7; s.material.depthTest = false; scene.add(s); t = { s, txt }; V17.tags.set(key, t); }
-    const sc = o.scale.x; t.s.visible = !V11.ride || o !== PETD.o; t.s.position.set(o.position.x, o.position.y + 2.2 + sc * 9, o.position.z); const k = Math.max(1, sc * 1.3); t.s.scale.set(3.2 * k, 0.6 * k, 1);
+    const lv = pdLevel(d.xp), g = grade17(d), txt = `${G17[g].e} Lv.${lv}` + (g === 2 ? pdKind15(myBag(), d) : ''), key = 'm' + i; seen.add(key);
+    let t = V17.tags.get(key); if (!t || t.txt !== txt) { if (t) scene.remove(t.s); const s = g === 2 ? royalTag23(`Lv.${lv}`, kindName17(pdKind15(myBag(), d))) : textSprite(txt, G17[g].c, 3.2); s.renderOrder = 7; s.material.depthTest = false; scene.add(s); t = { s, txt }; V17.tags.set(key, t); }
+    const sc = o.scale.x; t.s.visible = !V11.ride || o !== PETD.o; t.s.position.set(o.position.x, o.position.y + 2.2 + sc * 9, o.position.z); const k = Math.max(1, sc * 1.3); if (g === 2) { t.s.scale.set(5.2 * k, 1.625 * k, 1); t.s.position.y += 0.5 * k; } else t.s.scale.set(3.2 * k, 0.6 * k, 1);
     try { auraFor17(o, d, T, dt); } catch (e) {}
   });
   V17.tags.forEach((t, k) => { if (!seen.has(k)) { scene.remove(t.s); V17.tags.delete(k); } });
@@ -14850,7 +14923,7 @@ function openDrg17() {
   const P = $('v17Drg'), box = $('v17DrgList'), b = myBag(); box.textContent = ''; P.hidden = false; const now = Date.now();
   const card = (d, where, i) => {
     const lv = pdLevel(d.xp), g = grade17(d), k = pdKind15(b, d), a = PD_XP[lv - 1] || 0, n = PD_XP[lv] || a, f = Math.max(0, Math.min(1, (d.xp - a) / Math.max(1, n - a)));
-    const c = document.createElement('div'); c.className = 'v17-card g' + g;
+    const c = document.createElement('div'); c.className = 'v17-card g' + g; royalCard23(c, k, g);
     const top = document.createElement('div'); top.className = 'top'; top.innerHTML = '<span class="e"></span><div class="nm"><b></b><small></small></div><span class="gr"></span>';
     top.querySelector('.e').textContent = (DRG_KINDS[k] || {}).e || '🐲'; top.querySelector('b').textContent = `${kindName17(k)}  Lv.${lv}`; top.querySelector('small').textContent = where === 'home' ? '🏠 집에서 놀아요' : where === 'pdrg' ? '🚶 같이 다녀요 · 탈 수 있는 드래곤' : '🚶 같이 다녀요';
     top.querySelector('.gr').textContent = `${G17[g].e} ${G17[g].n}`; c.append(top);
@@ -14861,7 +14934,7 @@ function openDrg17() {
     const left = d.egg ? d.egg + EGG_CD17 - now : 0;
     if (lv >= 10) btn(left > 0 ? `🥚 ${Math.ceil(left / 60000)}분 뒤에 알` : '🥚 알 낳기', () => layEgg17(d), left > 0);
     else btn(`🥚 Lv.10부터 알 (${10 - lv}레벨 남음)`, () => {}, true);
-    if (where === 'home') btn('🚶 데리고 다니기', () => swap17('home', i)); else btn('🏠 집으로 보내기', () => swap17(where, i));
+    if (where === 'home') btn('🚶 데리고 다니기', () => swap17('home', i)); else btn('🏠 집으로 보내기', () => swap17(where, i)); btn('🤝 가족과 교환', () => { $('v17Drg').hidden = true; openTrade23(); });
     c.append(row); box.append(c);
   };
   const L = slots17.filter(s => b[s]);
@@ -14926,7 +14999,7 @@ function hatch17(i) {
   const w = addDragon17(d); const s = eggSpot17(pf.id, i);
   confetti(V3(s.x, 1.5, s.z)); burst(s.x, 1.5, s.z, 90, G17[g].hex, 12, 5, 4, 1.2); fxPillar(s.x, s.z, 0, 30, 2, G17[g].hex, 1.4, 0.7); fxRing(s.x, 0.3, s.z, 0.5, 10, 0xffffff, 0.8, 0.9); screenFlash('radial-gradient(circle, rgba(255,255,255,0) 30%, rgba(255,240,180,.6))', 0.6, 700);
   if (audio) [523, 659, 784, 1047, 1319, 1568].forEach((f, j) => tone(f, audio.currentTime + j * 0.09, 0.4, 'triangle', 0.1));
-  showReward('🐣 아기 드래곤이 태어났어요!', [{ e: (DRG_KINDS[k] || {}).e || '🐲', name: `${kindName17(k)} · ${G17[g].n} 등급` }, { e: '✨', name: '능력: ' + d.ab.map(a => AB17[a].n).join(', ') }, { e: w === 'home' ? '🏠' : '🚶', name: w === 'home' ? '집 위를 날아다녀요 (3마리가 꽉 찼어요)' : '나랑 같이 다녀요!' }], 6000);
+  showReward('🐣 아기 드래곤이 태어났어요!', [{ e: (DRG_KINDS[k] || {}).e || '🐲', name: `${kindName17(k)} · ${G17[g].n} 등급` }, { e: '✨', name: '능력: ' + d.ab.map(a => AB17[a].n).join(', ') }, { e: w === 'home' ? '🏠' : '🚶', name: w === 'home' ? '집 위를 날아다녀요 (5마리가 꽉 찼어요)' : '나랑 같이 다녀요!' }], 6000);
   sendPresence(true);
 }
 
@@ -15356,7 +15429,7 @@ function royHurt17(d, by) {
 function royRideAtk17() { const F = RY17.fight, b = myBag(); if (!F || F.dead || !b.pdrg || !PETD.o) return; const now = Date.now(); if (now < (PETD.atkAt || 0)) return; const p = F.v.o.root.position; if (Math.hypot(p.x - player.position.x, p.z - player.position.z) > 90) { toast('왕족 드래곤에게 더 가까이 날아가요!'); return; } petStrike17(b.pdrg, PETD, F.v, pdLevel(b.pdrg.xp), now); PETD.atkAt = now + 650; }
 function royPets17(now) {
   const F = RY17.fight, b = myBag(); if (!F || F.dead || RY17.down) return; const p = F.v.o.root.position;
-  [[b.pdrg, PETD], [b.pdrg2, PETS15.drg2], [b.pdrg3, V17.d3]].forEach(([d, D]) => { if (!d || !D || !D.o || !D.o.visible) return; if (D === PETD && V11.ride) return; if (now < (D.atkAt || 0)) return; if (Math.hypot(p.x - D.o.position.x, p.z - D.o.position.z) > 70) return; petStrike17(d, D, F.v, pdLevel(d.xp), now); });
+  [[b.pdrg, PETD], [b.pdrg2, PETS15.drg2], [b.pdrg3, V17.d3], ...more23(b)].forEach(([d, D]) => { if (!d || !D || !D.o || !D.o.visible) return; if (D === PETD && V11.ride) return; if (now < (D.atkAt || 0)) return; if (Math.hypot(p.x - D.o.position.x, p.z - D.o.position.z) > 70) return; petStrike17(d, D, F.v, pdLevel(d.xp), now); });
 }
 function updateFight17(dt, T, now) {
   const F = RY17.fight; if (!F) return; const L = F.L;
@@ -15514,7 +15587,7 @@ impact = (_im => function (v, col, gi, big) {
 
 // ======================= every frame =======================
 function xpLine17() { const b = myBag(); if (!b) return ''; const L = slots17.filter(s => b[s]).map(s => b[s]); if (!L.length) return ''; return L.map(d => { const lv = pdLevel(d.xp), a = PD_XP[lv - 1] || 0, n = PD_XP[lv] || a; return `${G17[grade17(d)].e} Lv.${lv} (${Math.floor((d.xp - a) / Math.max(1, n - a) * 100)}%)`; }).join('   ·   '); }
-function drgMini17() { const b = myBag(); if (!b) return ''; return slots17.filter(s => b[s]).map(s => `🐲Lv${pdLevel(b[s].xp)}`).join(' '); }
+function drgMini17() { const b = myBag(); if (!b) return ''; const L = slots17.filter(s => b[s]).map(s => pdLevel(b[s].xp)); return L.length > 2 ? `🐲×${L.length} 최고Lv${Math.max(...L)}` : L.map(v => `🐲Lv${v}`).join(' '); }
 function v17Frame(dt) {
   const now = Date.now(), T = now / 1000;
   updateDrg3_17(dt, T); updateRemoteDrg3_17(dt, T); updateTags17(T, dt); healAbil17(now); updateEggs17(dt, T);
@@ -16783,7 +16856,7 @@ function royHurt19e(d, by) {
 function royRideAtk19e() { const F = EM19.fight, b = myBag(); if (!F || F.dead || !b.pdrg || !PETD.o) return; const now = Date.now(); if (now < (PETD.atkAt || 0)) return; const p = F.v.o.root.position; if (Math.hypot(p.x - player.position.x, p.z - player.position.z) > 135) { toast('대대왕족 드래곤에게 더 가까이 날아가요!'); return; } petStrike17(b.pdrg, PETD, F.v, pdLevel(b.pdrg.xp), now); PETD.atkAt = now + 650; }
 function royPets19e(now) {
   const F = EM19.fight, b = myBag(); if (!F || F.dead || EM19.down) return; const p = F.v.o.root.position;
-  [[b.pdrg, PETD], [b.pdrg2, PETS15.drg2], [b.pdrg3, V17.d3]].forEach(([d, D]) => { if (!d || !D || !D.o || !D.o.visible) return; if (D === PETD && V11.ride) return; if (now < (D.atkAt || 0)) return; if (Math.hypot(p.x - D.o.position.x, p.z - D.o.position.z) > 105) return; petStrike17(d, D, F.v, pdLevel(d.xp), now); });
+  [[b.pdrg, PETD], [b.pdrg2, PETS15.drg2], [b.pdrg3, V17.d3], ...more23(b)].forEach(([d, D]) => { if (!d || !D || !D.o || !D.o.visible) return; if (D === PETD && V11.ride) return; if (now < (D.atkAt || 0)) return; if (Math.hypot(p.x - D.o.position.x, p.z - D.o.position.z) > 105) return; petStrike17(d, D, F.v, pdLevel(d.xp), now); });
 }
 function updateFight19e(dt, T, now) {
   const F = EM19.fight; if (!F) return; const L = F.L;
@@ -21836,6 +21909,386 @@ function toggleFs22() {
 const fsSync22 = () => { const b = $('v22FsBtn'); if (b) b.textContent = fsEl22() ? '↙️' : '⛶'; setTimeout(setVh22, 300); };
 document.addEventListener('fullscreenchange', fsSync22); document.addEventListener('webkitfullscreenchange', fsSync22);
 { const g = $('gfxBtn'); if (g && !$('v22FsBtn')) { const b = document.createElement('button'); b.className = 'icon-btn'; b.id = 'v22FsBtn'; b.type = 'button'; b.title = '전체화면'; b.setAttribute('aria-label', '전체화면'); b.textContent = '⛶'; b.onclick = toggleFs22; g.parentElement.insertBefore(b, g.nextSibling); } }
+
+// ================= v23 ①: 드래곤 5마리 · 왕족 드래곤을 더 화려하게 =================
+const V23 = { err: 0, d4: { o: null, kind: '', lv: 0, g: -1, atkAt: 0, yaw: 0 }, d5: { o: null, kind: '', lv: 0, g: -1, atkAt: 0, yaw: 0 }, remote: new Map(), thumbs: new Map(), geo: {} };
+function more23(b) { return [[b.pdrg4, V23.d4], [b.pdrg5, V23.d5]]; }
+// no empty places in the middle: the dragons behind move up
+function compact23(b) { const L = slots17.map(s => b[s]).filter(Boolean); slots17.forEach((s, i) => { if (L[i]) b[s] = L[i]; else delete b[s]; }); }
+
+// ---------- dragons number 4 and 5: fly higher, ahead on both sides ----------
+function updateMore23(dt, T) {
+  const b = myBag(), can = b && state.playing && petCanShow();
+  more23(b || {}).forEach(([d, D], n) => {
+    if (!d || !can) { if (D.o) D.o.visible = false; return; }
+    const kind = pdKind15(b, d), lv = pdLevel(d.xp), g = grade17(d);
+    if (!D.o || D.kind !== kind || D.lv !== lv || D.g !== g) { const old = D.o; D.o = makePetDrg(kind, lv); D.kind = kind; D.lv = lv; D.g = g; if (old) { D.o.position.copy(old.position); scene.remove(old); } else D.o.position.set(player.position.x + (n ? 4 : -4), state.y + 4, player.position.z - 4); scene.add(D.o); }
+    const o = D.o; o.visible = true;
+    const sc = pdScale(lv), fx0 = player.position.x - camera.position.x, fz0 = player.position.z - camera.position.z, fl = Math.hypot(fx0, fz0) || 1, fx = fx0 / fl, fz = fz0 / fl, side = (n ? -1 : 1) * (3.4 + sc * 11), fwd = 2.6 + sc * 5;
+    const tx = player.position.x - fz * side + fx * fwd, tz = player.position.z + fx * side + fz * fwd, ty = state.y + 3.4 + sc * 6 + Math.sin(T * 1.9 + 3 + n * 2) * 0.35;
+    const dx = tx - o.position.x, dz = tz - o.position.z, dd = Math.hypot(dx, dz);
+    if (dd > 60) o.position.set(tx, ty, tz); else { const k = Math.min(1, dt * 2.4); o.position.x += dx * k; o.position.z += dz * k; o.position.y += (ty - o.position.y) * k; }
+    const want = Date.now() < D.atkAt - 200 ? D.yaw : dd > 0.3 ? Math.atan2(dx, dz) : state.yaw; let dy = want - o.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); o.rotation.y += dy * Math.min(1, dt * 5);
+    animDrg(o.userData.d, T, dd > 0.5, true, 3 + n, dt);
+    if (state.loc === 'war' && warOn() && !state.warDown) {
+      const now = Date.now(); if (now < D.atkAt) return; let v = null, bd = 24;
+      WS.view.forEach(m => { if (m.dying || m.hp <= 0) return; const p = m.o.root.position, q = Math.hypot(p.x - o.position.x, p.z - o.position.z) - m.rad; if (q < bd) { bd = q; v = m; } }); if (v) petStrike17(d, D, v, lv, now);
+    }
+  });
+}
+// the family sees them too
+v7Presence = (_p => function (o) { _p(o); const b = myBag(); o.pd5 = b ? more23(b).filter(([d]) => d).map(([d]) => [pdLevel(d.xp), PD_KINDS.indexOf(pdKind15(b, d)), grade17(d)]) : []; })(v7Presence);
+v7Remote = (_r => function (r, pr) { _r(r, pr); r.pd5 = Array.isArray(pr.pd5) ? pr.pd5.filter(x => Array.isArray(x) && x.length >= 3).slice(0, 2).map(x => x.map(y => +y || 0)) : []; r.pdg = Array.isArray(pr.pdg) ? pr.pdg.map(x => +x || 0) : [0, 0]; })(v7Remote);
+function updateRemoteMore23(dt, T) {
+  const live = new Set();
+  for (const r of remotes.values()) {
+    if (!r.obj || !r.pd5) continue;
+    r.pd5.forEach(([lv0, ki, g], n) => {
+      const key = r.obj.uuid + n, lv = Math.max(1, lv0), kind = PD_KINDS[ki] || 'ember'; live.add(key); let P = V23.remote.get(key);
+      if (!P || P.lv !== lv || P.kind !== kind) { if (P) scene.remove(P.o); P = { o: makePetDrg(kind, lv), lv, kind }; P.o.position.copy(r.obj.position); scene.add(P.o); V23.remote.set(key, P); }
+      const o = P.o, sc = pdScale(lv), ang = r.obj.rotation.y + (n ? -1.35 : 1.35), R = 3 + sc * 8, tx = r.obj.position.x + Math.sin(ang) * R, tz = r.obj.position.z + Math.cos(ang) * R, ty = r.obj.position.y + 3.2 + sc * 5 + Math.sin(T * 1.9 + n * 2) * 0.3, k = Math.min(1, dt * 3), dx = tx - o.position.x, dz = tz - o.position.z;
+      o.visible = r.obj.visible !== false; if (Math.hypot(dx, dz) > 60) o.position.set(tx, ty, tz); else { o.position.x += dx * k; o.position.z += dz * k; o.position.y += (ty - o.position.y) * k; }
+      if (Math.hypot(dx, dz) > 0.2) o.rotation.y = Math.atan2(dx, dz); animDrg(o.userData.d, T, true, true, 4 + n, dt); regalia23(o, g, T);
+    });
+  }
+  V23.remote.forEach((P, k) => { if (!live.has(k)) { scene.remove(P.o); V23.remote.delete(k); } });
+  RPETS.forEach((P, r) => regalia23(P.o, (r.pdg || [])[0], T)); RDRG2_15.forEach((P, r) => regalia23(P.o, (r.pdg || [])[1], T)); V17.remote3.forEach((P, r) => regalia23(P.o, (r.pd3 || [])[2], T));
+  PETS15.home.forEach((H, k) => { if (H.t === 'g') regalia23(H.o, +k.split('|')[5], T); });
+}
+
+// ---------- 👑 royal regalia: only dragons of the 왕족 grade wear it ----------
+// several small shapes become one coloured shape, so phones draw it quickly
+function merge23(list) {
+  const pos = [], nor = [], col = [], C = new THREE.Color();
+  list.forEach(([geo, c, x, y, z, rx, ry, rz, sx, sy, sz]) => {
+    const g = (geo.index ? geo.toNonIndexed() : geo.clone()), m = new THREE.Matrix4().compose(V3(x || 0, y || 0, z || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), V3(sx || 1, sy || sx || 1, sz || sx || 1));
+    g.applyMatrix4(m); C.set(c); const p = g.attributes.position, n = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); col.push(C.r, C.g, C.b); }
+  });
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return o;
+}
+const GOLD23 = 0xffc933, RUBY23 = 0xff1744, VEL23 = 0x7b1fa2;
+const goldM23 = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 110, specular: 0xfff3c0, emissive: 0x3a2400, side: THREE.DoubleSide });
+function crownGeo23() {
+  if (V23.geo.crown) return V23.geo.crown; const L = [[new THREE.CylinderGeometry(0.66, 0.58, 0.34, 20, 1, true), GOLD23, 0, 0, 0], [new THREE.TorusGeometry(0.6, 0.07, 6, 22), 0xffe89a, 0, -0.16, 0, Math.PI / 2], [new THREE.TorusGeometry(0.67, 0.05, 6, 22), 0xffe89a, 0, 0.17, 0, Math.PI / 2], [new THREE.SphereGeometry(0.5, 14, 8, 0, 6.283, 0, Math.PI / 2), VEL23, 0, 0.1, 0]];
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, h = i % 2 ? 0.5 : 0.78, x = Math.sin(a) * 0.66, z = Math.cos(a) * 0.66; L.push([new THREE.ConeGeometry(0.15, h, 4), GOLD23, x, 0.15 + h / 2, z, 0, a, 0], [new THREE.SphereGeometry(0.085, 8, 6), i % 2 ? 0xffffff : 0xffe066, x, 0.2 + h, z], [new THREE.OctahedronGeometry(0.1), [RUBY23, 0x00e5ff, 0x69ff47, 0xe040fb][i % 4], x * 1.03, 0, z * 1.03, 0, a, 0]); }
+  return (V23.geo.crown = merge23(L));
+}
+function capeGeo23() {
+  if (V23.geo.cape) return V23.geo.cape; const arc = 2.5, L = [];
+  const cloth = new THREE.CylinderGeometry(1.14, 1.3, 1.9, 22, 1, true, Math.PI - arc / 2, arc); // lies over the back, behind the wings
+  L.push([cloth, VEL23, 0, 0, 0, Math.PI / 2]);
+  [[-0.95, 1.31], [0.95, 1.15]].forEach(([z, r]) => { const t = new THREE.TorusGeometry(r, 0.075, 6, 26, arc); L.push([t, GOLD23, 0, 0, -z * -1, 0, 0, Math.PI / 2 - arc / 2]); });
+  [-1, 1].forEach(s => { const a = arc / 2 * s, x = Math.sin(a), y = Math.cos(a); L.push([new THREE.BoxGeometry(0.1, 0.16, 1.9), GOLD23, x * 1.23, y * 1.23, 0, 0, -s * 0.08, 0]); for (let i = 0; i < 6; i++) L.push([new THREE.ConeGeometry(0.07, 0.24, 6), 0xffe066, x * 1.23, y * 1.23 - 0.2, -0.85 + i * 0.34, Math.PI, 0, 0]); });
+  L.push([new THREE.OctahedronGeometry(0.2), RUBY23, 0, 1.24, 0, 0, 0, 0], [new THREE.TorusGeometry(0.27, 0.06, 6, 16), GOLD23, 0, 1.24, 0, Math.PI / 2]);
+  return (V23.geo.cape = merge23(L));
+}
+function neckGeo23() {
+  if (V23.geo.neck) return V23.geo.neck; const L = [[new THREE.TorusGeometry(0.62, 0.11, 8, 24), GOLD23, 0, 0, 0, Math.PI / 2], [new THREE.TorusGeometry(0.56, 0.07, 6, 24), 0xffe89a, 0, 0.17, 0, Math.PI / 2], [new THREE.OctahedronGeometry(0.24), RUBY23, 0, -0.12, 0.76, 0, 0, 0, 0.8, 1.15, 0.6], [new THREE.TorusGeometry(0.24, 0.05, 6, 16), GOLD23, 0, -0.12, 0.72]];
+  for (let i = -3; i <= 3; i++) if (i) L.push([new THREE.SphereGeometry(0.09, 8, 6), i % 2 ? 0x00e5ff : 0xffffff, Math.sin(i * 0.38) * 0.72, 0, Math.cos(i * 0.38) * 0.72]);
+  return (V23.geo.neck = merge23(L));
+}
+const bandGeo23 = () => V23.geo.band || (V23.geo.band = merge23([[new THREE.CylinderGeometry(0.36, 0.36, 0.22, 14, 1, true), GOLD23], [new THREE.TorusGeometry(0.36, 0.04, 6, 16), 0xffe89a, 0, 0.11, 0, Math.PI / 2], [new THREE.OctahedronGeometry(0.09), 0x00e5ff, 0, 0, 0.38]]));
+function sunTex23() {
+  if (V23.sun) return V23.sun; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.translate(128, 128);
+  for (let i = 0; i < 24; i++) { g.save(); g.rotate(i / 24 * 6.283); const L = i % 2 ? 92 : 124, gr = g.createLinearGradient(0, 40, 0, L); gr.addColorStop(0, 'rgba(255,215,90,.75)'); gr.addColorStop(1, 'rgba(255,180,30,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(-7, 40); g.lineTo(0, L); g.lineTo(7, 40); g.fill(); g.restore(); }
+  g.strokeStyle = 'rgba(255,230,140,.9)'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 58, 0, 6.3); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, 68, 0, 6.3); g.stroke();
+  return (V23.sun = new THREE.CanvasTexture(c));
+}
+function circTex23() {
+  if (V23.circ) return V23.circ; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.translate(128, 128); g.strokeStyle = '#ffd34d'; g.fillStyle = '#ffe89a';
+  [[122, 4], [112, 1.5], [78, 3], [40, 2]].forEach(([r, w]) => { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 6.3); g.stroke(); });
+  g.lineWidth = 2; [0, Math.PI / 4].forEach(a => { g.save(); g.rotate(a); g.strokeRect(-55, -55, 110, 110); g.restore(); });
+  g.font = '20px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 12; i++) { g.save(); g.rotate(i / 12 * 6.283); g.fillText('♛✦❖'[i % 3], 0, -95); g.restore(); }
+  return (V23.circ = new THREE.CanvasTexture(c));
+}
+function regalia23(o, g, T) {
+  if (!o || !o.userData.d) return; const U = o.userData.d.userData; let A = o.userData.reg23;
+  if (g !== 2 || !U.g || (U.P && U.P.serpent)) { if (A) { A.parts.forEach(m => m.parent && m.parent.remove(m)); o.userData.reg23 = null; } return; }
+  if (!A) {
+    const P = U.P, ch = P.chub || 1, by = U.by, parts = [], add = (p, m) => { p.add(m); parts.push(m); return m; }; A = o.userData.reg23 = { parts, wings: [] };
+    if (U.head) { const c = add(U.head, new THREE.Mesh(crownGeo23(), goldM23)); c.position.set(0, 0.86, 0.02); c.rotation.x = -0.12; c.scale.setScalar(1.05); }
+    if (U.neck) { const n = add(U.neck, new THREE.Mesh(neckGeo23(), goldM23)); n.position.set(0, 0.42, 0.28); n.rotation.x = 0.57; if (P.shell) n.scale.setScalar(0.95); }
+    if (!P.shell) { const c = add(U.g, new THREE.Mesh(capeGeo23(), goldM23)); c.position.set(0, by, -0.75); c.scale.set(ch, ch * 0.92, 1); A.cape = c; }
+    U.legs.forEach(L => { const m = add(L, new THREE.Mesh(bandGeo23(), goldM23)); m.position.y = -0.95; m.scale.set(ch, 1, ch); if (P.shell || P.small) m.position.y = -0.5; });
+    // the wings shimmer in gold
+    U.wings.forEach(w => { const w0 = w.children[0]; if (!w0) return; const m = add(w, new THREE.Mesh(w0.geometry, addM(0xffc933, 0.3))); m.rotation.copy(w0.rotation); m.scale.copy(w0.scale); m.position.y = 0.05; A.wings.push(m); const h = P.span / P.len * 5; const e = add(w, new THREE.Mesh(CYL9, dm17(GOLD23, true))); e.scale.set(0.07 * Math.max(1, h / 3), h * 0.98, 0.07 * Math.max(1, h / 3)); e.position.set(w.userData.side * h * 0.49, 0.04, h * 0.62 * 0.4); e.rotation.z = Math.PI / 2; const tip = add(w, glowSprite(0xffd34d, 1.5, 0.9)); tip.position.set(w.userData.side * h, 0, h * 0.17); });
+    A.sun = add(U.g, new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTex23(), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }))); A.sun.scale.set(12, 12, 1); A.sun.position.set(0, by + 1.2, -0.6);
+    A.circ = add(U.g, new THREE.Mesh(new THREE.PlaneGeometry(7.6, 7.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: circTex23(), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))); A.circ.position.y = -0.25;
+    A.stars = []; for (let i = 0; i < 5; i++) A.stars.push(add(U.g, glowSprite(i % 2 ? 0xffffff : 0xffd34d, 0.8, 1)));
+  }
+  const ride = V11.ride && o === PETD.o;
+  A.sun.material.rotation = T * 0.35; A.sun.material.opacity = (ride ? 0.18 : 0.5) + Math.sin(T * 2.2) * 0.12; A.circ.rotation.y = T * 0.7; A.circ.visible = !ride;
+  A.wings.forEach((m, i) => { m.material.opacity = 0.22 + Math.sin(T * 3 + i) * 0.14; });
+  if (A.cape) A.cape.rotation.z = Math.sin(T * 2.4) * 0.03;
+  A.stars.forEach((s, i) => { const a = T * 1.6 + i * 1.2566; s.position.set(Math.cos(a) * 3.1, U.by + 1.6 + Math.sin(a * 2 + i) * 1.2, Math.sin(a) * 3.1); const k = 0.5 + Math.abs(Math.sin(T * 5 + i * 2)) * 0.8; s.scale.set(k, k, 1); });
+  if (o.visible && Math.random() < 0.35) { const p = o.position, s = o.scale.x * 4; if (o.parent === scene) spark(p.x + (Math.random() - 0.5) * s, p.y + Math.random() * s * 0.8, p.z + (Math.random() - 0.5) * s, 0, -0.7, 0, Math.random() < 0.3 ? 0xffffff : 0xffcf40, 1.1, Math.random() < 0.3); }
+}
+// a golden name plate instead of plain letters
+function royalTag23(lv, name) {
+  const c = document.createElement('canvas'); c.width = 640; c.height = 200; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 40, 0, 190); gr.addColorStop(0, '#6a1b9a'); gr.addColorStop(1, '#2a0845'); const gold = g.createLinearGradient(0, 0, 640, 0); ['#a86a00', '#ffe89a', '#ffc400', '#fff8d0', '#ffc400', '#ffe89a', '#a86a00'].forEach((k, i) => gold.addColorStop(i / 6, k));
+  g.beginPath(); g.moveTo(52, 52); g.lineTo(588, 52); g.lineTo(630, 116); g.lineTo(588, 182); g.lineTo(52, 182); g.lineTo(10, 116); g.closePath(); g.fillStyle = gr; g.fill(); g.lineWidth = 9; g.strokeStyle = gold; g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '66px sans-serif'; g.fillText('👑', 320, 36);
+  g.lineWidth = 7; g.strokeStyle = '#1b0030'; g.fillStyle = gold; let f = 46; do { g.font = `bold ${f}px Jua, sans-serif`; f -= 2; } while (g.measureText(name).width > 500 && f > 24); g.strokeText(name, 320, 97); g.fillText(name, 320, 97);
+  g.font = 'bold 46px Jua, sans-serif'; g.fillStyle = '#ffffff'; g.strokeText(lv, 320, 150); g.fillText(lv, 320, 150);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, depthTest: false })); s.renderOrder = 9; return s;
+}
+
+// ---------- a real picture of each dragon for the windows ----------
+function thumb23(kind, g) {
+  const key = kind + g; if (V23.thumbs.has(key)) return V23.thumbs.get(key); let url = '';
+  try {
+    const N = 192, S = new THREE.Scene(), rt = V23.rt || (V23.rt = new THREE.WebGLRenderTarget(N, N)), o = makePetDrg(kind, 1); o.scale.setScalar(1); o.remove(o.children[o.children.length - 1]);
+    regalia23(o, g, 1.2); const U = o.userData.d.userData, by = (U.by || 2) * (U.s || 1); animDrg(o.userData.d, 0.4, false, true, 0, 0); o.rotation.y = 0.65; const k = 10 / Math.max(1, (U.P.len || 10)); o.scale.setScalar(k); S.add(o);
+    S.add(new THREE.AmbientLight(0xffffff, 0.75)); const L = new THREE.DirectionalLight(0xffffff, 0.8); L.position.set(4, 9, 9); S.add(L);
+    const cam = new THREE.PerspectiveCamera(34, 1, 0.1, 100); cam.position.set(0, by * k + 3.4, 17); cam.lookAt(0, by * k + 0.7, 0);
+    const old = renderer.getRenderTarget(), cc = new THREE.Color(), ca = renderer.getClearAlpha(); renderer.getClearColor(cc); renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(S, cam);
+    const px = new Uint8Array(N * N * 4); renderer.readRenderTargetPixels(rt, 0, 0, N, N, px); renderer.setRenderTarget(old); renderer.setClearColor(cc, ca);
+    const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N);
+    for (let y = 0; y < N; y++) for (let i = 0; i < N; i++) { const s = ((N - 1 - y) * N + i) * 4, t = (y * N + i) * 4, a = Math.max(px[s + 3], Math.min(255, Math.max(px[s], px[s + 1], px[s + 2]))); const q = a ? 255 / a : 0; im.data[t] = px[s] * q; im.data[t + 1] = px[s + 1] * q; im.data[t + 2] = px[s + 2] * q; im.data[t + 3] = a; }
+    x.putImageData(im, 0, 0); url = c.toDataURL('image/png');
+  } catch (e) { if (V23.err++ < 5) console.error('v23 thumb', e); }
+  V23.thumbs.set(key, url); return url;
+}
+function pic23(kind, g) { const s = document.createElement('span'); s.className = 'v23-pic g' + g; const u = thumb23(kind, g); if (u) { const i = document.createElement('img'); i.src = u; i.alt = ''; s.append(i); } else s.textContent = (DRG_KINDS[kind] || {}).e || '🐲'; return s; }
+function royalCard23(c, kind, g) { setTimeout(() => { const e = c.querySelector('.top .e'); if (e) { e.textContent = ''; e.append(pic23(kind, g)); } if (g === 2) { const r = document.createElement('div'); r.className = 'v23-ribbon'; r.textContent = '👑 왕족 드래곤 👑'; c.prepend(r); } }, 0); }
+// the pet shop and the "which dragon do we ride" window use the same look
+function dressItems23(box) {
+  const b = myBag(); if (!b || !box) return; const all = allDrgs15(b);
+  box.querySelectorAll('.item').forEach(it => {
+    if (it.dataset.d23) return; const t = (it.querySelector('b') || {}).textContent || ''; if (!/Lv\.\d/.test(t)) return;
+    const d = all.find(x => t.includes(kindName17(pdKind15(b, x))) && t.endsWith('Lv.' + pdLevel(x.xp)) && it.textContent.includes(G17[grade17(x)].n + (it.classList.contains('v19-drg') ? '' : ' 등급'))); if (!d) return;
+    it.dataset.d23 = 1; const g = grade17(d); it.classList.add('v23-drg', 'g' + g); const ic = it.querySelector('.ric'); ic.style.background = 'none'; ic.classList.remove('dot'); ic.textContent = ''; ic.append(pic23(pdKind15(b, d), g));
+  });
+}
+renderPetShop15 = (_r => function () { _r(); dressItems23($('storeItems')); })(renderPetShop15);
+openRidePick19 = (_o => function (L) { _o(L); dressItems23($('v19OvList')); })(openRidePick19);
+
+updateWar2 = (_u => function (dt, T0) {
+  _u(dt, T0); const T = Date.now() / 1000;
+  try { updateMore23(dt, T); myDrgObjs17().forEach(([d, o]) => regalia23(o, grade17(d), T)); updateRemoteMore23(dt, T); tradeTick23(); } catch (e) { if (V23.err++ < 5) console.error('v23', e); }
+})(updateWar2);
+
+// ================= v23 ②: 가족과 교환하기 (무기 · 방어구 · 드래곤) =================
+// How it stays safe: what I give moves from my bag into my own "trade box" (bag.tr23) first. The family database keeps one
+// note per trade, and only one answer can ever win (승낙 / 거절 / 취소). Things leave the trade box only after that answer, so nothing is lost or copied.
+const TR23 = { docs: {}, sub: false, loaded: false, at: 0, busy: new Set(), seen: new Set(), to: '', view: 'home', give: new Map(), want: new Map(), tab: { give: 'd', want: 'd' }, offer: '', gotQ: [], miss: {} };
+const MAX_DRG23 = 45, MAX_LOOT23 = 200, MAX_ITEMS23 = 6;
+const clone23 = x => JSON.parse(JSON.stringify(x));
+const abKey23 = d => abs17(d).slice().sort().join(',');
+// ---- one thing: {t:'w',ti,gi} treasure weapon · {t:'a',id,lv} shop weapon · {t:'r',id} armor · {t:'d',d:{xp,k,g,ab,egg}} dragon ----
+function cleanItem23(x) {
+  if (!x || typeof x !== 'object') return null;
+  if (x.t === 'w') { const ti = x.ti | 0, gi = x.gi | 0; return LOOT_T[ti] && LOOT_G[gi] ? { t: 'w', ti, gi } : null; }
+  if (x.t === 'a') { const lv = Math.floor(+x.lv); return WAR_ARM[x.id] && lv >= 1 && lv <= 10 ? { t: 'a', id: x.id, lv } : null; }
+  if (x.t === 'r') return ARMOR19[x.id] ? { t: 'r', id: x.id } : null;
+  if (x.t === 'd' && x.d && typeof x.d === 'object') { const d = x.d, xp = Math.floor(+d.xp), o = { xp: xp > 0 && xp < 1e15 ? xp : 0, k: PD_KINDS.includes(d.k) ? d.k : 'ember' }, g = d.g | 0; if (g > 0 && g <= 2) o.g = g; if (Array.isArray(d.ab)) { const ab = d.ab.filter(a => AB17[a]).slice(0, 5); if (ab.length) o.ab = ab; } const e = +d.egg; if (e > 0 && e < 1e14) o.egg = e; return { t: 'd', d: o }; }
+  return null;
+}
+const cleanItems23 = L => (Array.isArray(L) ? L.map(cleanItem23).filter(Boolean).slice(0, MAX_ITEMS23) : []);
+const okId23 = s => typeof s === 'string' && /^[a-z0-9-]{6,48}$/.test(s);
+cleanBag = (_cb => function (v) {
+  const b = _cb(v); if (!v || typeof v !== 'object') return b;
+  if (Array.isArray(v.tr23)) b.tr23 = v.tr23.filter(e => e && okId23(e.id) && FAMILY.some(f => f.id === e.o)).map(e => ({ id: e.id, r: e.r === 'b' ? 'b' : 'a', o: e.o, give: cleanItems23(e.give), want: cleanItems23(e.want), t: +e.t || 0, pub: e.pub ? 1 : 0 })).slice(0, 20);
+  return b;
+})(cleanBag);
+function cleanDoc23(id, v) { return v && okId23(id) && FAMILY.some(f => f.id === v.from) && FAMILY.some(f => f.id === v.to) && ['p', 'a', 'd', 'c'].includes(v.st) ? { id, from: v.from, to: v.to, give: cleanItems23(v.give), want: cleanItems23(v.want), back: cleanItems23(v.back), st: v.st, t: +v.t || 0, t2: +v.t2 || 0 } : null; }
+
+// ---- names and cards ----
+function itemInfo23(x) {
+  if (x.t === 'w') return { e: LOOT_T[x.ti].e, n: lootName(x.ti, x.gi), s: `공격력 ${LOOT_G[x.gi].dmg.toLocaleString('ko-KR')}`, c: 'v14w g' + x.gi };
+  if (x.t === 'a') return { e: WAR_ARM[x.id].e, n: `${WAR_ARM[x.id].name} Lv.${x.lv}`, s: `상점 무기 · 공격력 ${armAtk(x.lv).toLocaleString('ko-KR')}`, c: '' };
+  if (x.t === 'r') return { e: ARMOR19[x.id].e, n: ARMOR19[x.id].n, s: '방어구 · 받는 피해 -30%', c: x.id === 'emp' ? 'v14w g6' : '' };
+  const g = grade17(x.d), lv = pdLevel(x.d.xp); return { e: '🐲', n: `${kindName17(x.d.k)} Lv.${lv}`, s: `${G17[g].e} ${G17[g].n} · ${abs17(x.d).map(a => AB17[a].n).join(' ')}`, c: 'v23-drg g' + g, d: 1, g };
+}
+function card23(x, on, fn, n) {
+  const I = itemInfo23(x), b = itemBtn(I.e, I.n, I.s, fn || (() => {}), { on: !!on }); if (I.c) b.classList.add(...I.c.split(' '));
+  if (I.d) { const ic = b.querySelector('.ric'); ic.textContent = ''; ic.append(pic23(x.d.k, I.g)); }
+  if (n > 1) { const c = document.createElement('span'); c.className = 'v23-n'; c.textContent = '×' + n; b.append(c); }
+  if (on) { const c = document.createElement('span'); c.className = 'v23-ck'; c.textContent = on > 1 ? `✓${on}` : '✓'; b.append(c); }
+  if (!fn) { b.classList.add('v23-still'); b.tabIndex = -1; } return b;
+}
+const names23 = L => L.length ? L.map(x => itemInfo23(x).n).join(', ') : '없음 (선물)';
+// everything in a bag that can be traded, equal weapons in one card
+function goods23(b, own) {
+  const out = { d: [], w: [], r: [] }; if (!b) return out;
+  allDrgs15(b).forEach((d, i) => { const c = clone23(d); c.k = pdKind15(b, d); const it = cleanItem23({ t: 'd', d: c }); it && out.d.push({ key: 'd' + i + abKey23(it.d) + it.d.k + (it.d.g || 0), x: it, n: 1 }); });
+  out.d.sort((p, q) => grade17(q.x.d) - grade17(p.x.d) || q.x.d.xp - p.x.d.xp);
+  const m = new Map(); (b.loot || []).forEach(([ti, gi]) => { const k = `w${ti}:${gi}`; if (m.has(k)) m.get(k).n++; else m.set(k, { key: k, x: { t: 'w', ti, gi }, n: 1 }); });
+  out.w = [...m.values()].sort((p, q) => q.x.gi - p.x.gi || p.x.ti - q.x.ti);
+  Object.keys(b.arms || {}).forEach(id => { const it = cleanItem23({ t: 'a', id, lv: b.arms[id] }); if (it) out.w.push({ key: 'a' + id, x: it, n: 1 }); });
+  ((b.armor || {}).own || []).forEach(id => { if (ARMOR19[id]) out.r.push({ key: 'r' + id, x: { t: 'r', id }, n: 1 }); });
+  return out;
+}
+
+// ---- taking things out of a bag and putting them in ----
+function findDrg23(b, want) { // the dragon keeps growing after the note was written, so look for the same one with the nearest experience
+  let best = null, bd = Infinity; const see = (d, w, i) => { if (pdKind15(b, d) !== want.k || grade17(d) !== grade17(want)) return; const a = clone23(d); a.k = want.k; if (abKey23(a) !== abKey23(want)) return; const q = Math.abs(d.xp - want.xp); if (q < bd) { bd = q; best = { w, i }; } };
+  slots17.forEach(s => { if (b[s]) see(b[s], s); }); (b.pdhome || []).forEach((d, i) => see(d, 'home', i)); return best;
+}
+function takeOne23(b, x) {
+  if (x.t === 'w') { const L = b.loot || []; let i = L.findIndex((q, j) => q[0] === x.ti && q[1] === x.gi && j !== b.lootOn); if (i < 0) i = L.findIndex(q => q[0] === x.ti && q[1] === x.gi); if (i < 0) return null; L.splice(i, 1); if (b.lootOn === i) b.lootOn = -1; else if (b.lootOn > i) b.lootOn--; return { t: 'w', ti: x.ti, gi: x.gi }; }
+  if (x.t === 'a') { const lv = (b.arms || {})[x.id]; if (!lv) return null; delete b.arms[x.id]; if (b.arm === x.id) b.arm = ''; return { t: 'a', id: x.id, lv }; }
+  if (x.t === 'r') { const A = b.armor; if (!A || !(A.own || []).includes(x.id)) return null; A.own = A.own.filter(q => q !== x.id); if (A.on === x.id) A.on = ''; return { t: 'r', id: x.id }; }
+  const f = findDrg23(b, x.d); if (!f) return null; const d = clone23(f.w === 'home' ? b.pdhome[f.i] : b[f.w]); d.k = x.d.k;
+  if (f.w === 'home') b.pdhome.splice(f.i, 1); else { delete b[f.w]; compact23(b); } return cleanItem23({ t: 'd', d });
+}
+// all or nothing; tries on a copy first
+function take23(b, list, dry) { const c = dry ? clone23(b) : b, out = []; if (!dry && !take23(b, list, true)) return null; for (const x of list) { const y = takeOne23(c, x); if (!y) return null; out.push(y); } return out; }
+function put23(b, list) {
+  let won = 0;
+  list.forEach(x => {
+    if (x.t === 'w') { b.loot = b.loot || []; b.loot.push([x.ti, x.gi]); }
+    else if (x.t === 'a') { b.arms = b.arms || {}; const old = b.arms[x.id] || 0; if (old) { const lo = Math.min(old, x.lv); for (let i = 1; i <= lo; i++) won += armPrice(i); } b.arms[x.id] = Math.max(old, x.lv); }
+    else if (x.t === 'r') { b.armor = b.armor || { own: [], on: '' }; if (b.armor.own.includes(x.id)) won += ARMOR19[x.id].price || 300000000; else b.armor.own.push(x.id); }
+    else { const d = clone23(x.d), s = slots17.find(q => !b[q]); if (s) b[s] = d; else b.pdhome = (b.pdhome || []).concat([d]); }
+  });
+  if (won) { giveValue(won, b); toast(`똑같은 장비가 이미 있어서 하나는 ${fmtWon(won)}으로 바꿔 받았어요`); }
+}
+// would this bag have room after giving "out" and getting "inn"? returns '' or the reason
+function room23(b, out, inn, who) {
+  const c = clone23(b); if (out.length && !take23(c, out)) return `${who} 가방에 그 물건이 이제 없어요`;
+  for (const x of inn) { if (x.t === 'a' && (c.arms || {})[x.id]) return `${ga16(who)} ${WAR_ARM[x.id].name}을(를) 이미 가지고 있어요`; if (x.t === 'r' && ((c.armor || {}).own || []).includes(x.id)) return `${ga16(who)} ${ARMOR19[x.id].n}을(를) 이미 가지고 있어요`; }
+  if (allDrgs15(c).length + inn.filter(x => x.t === 'd').length > MAX_DRG23) return `${who} 집에 드래곤이 꽉 찼어요`;
+  if ((c.loot || []).length + inn.filter(x => x.t === 'w').length > MAX_LOOT23) return `${who} 무기 보관함이 꽉 찼어요`; return '';
+}
+function moved23() { // my things changed: put the right weapon, armor and dragon on the screen
+  saveBag(); sendPresence(true); try { warHeld(); v14Btn(true); } catch (e) {} if (!$('store').hidden) renderStore();
+}
+function beforeGive23(list) { if (V11.ride && list.some(x => x.t === 'd')) endPetRide(true); }
+// my bag must really be in the family database before the note changes
+function flush23() { const id = pf.id; return db.doc('bags/' + id).set(clone23(bags[id])); }
+
+// ---- the family database ----
+const can23 = () => !!(db && pf && typeof db.collection === 'function' && typeof db.doc('trade23/x').tx === 'function' && TR23.loaded && state.bagsIn);
+function sub23() {
+  if (TR23.sub || !db || typeof db.collection !== 'function') return; TR23.sub = true;
+  try {
+    db.collection('trade23').onSnapshot(snap => {
+      const o = {}; snap.docs.forEach(d => { const v = cleanDoc23(d.id, d.data()); if (v) o[d.id] = v; }); TR23.docs = o; TR23.loaded = true; TR23.at = 0;
+      if (!$('v23Trade').hidden && TR23.view === 'home') renderTrade23(); if (!$('v23Offer').hidden) renderOffer23();
+    }, () => { TR23.denied = true; });
+  } catch (e) { TR23.sub = false; }
+}
+function tx23(id, fn) { return db.doc('trade23/' + id).tx(cur => { if (!cur) return fn(null); const c = cleanDoc23(id, cur); return c ? fn(c) : undefined; }).then(r => { if (r.v) { const c = cleanDoc23(id, r.v); if (c) TR23.docs[id] = c; } return r; }); }
+function publish23(e) {
+  const me = pf.id; if (TR23.busy.has(e.id)) return; TR23.busy.add(e.id);
+  const note = { id: e.id, from: me, to: e.o, give: e.give, want: e.want, back: [], st: 'p', t: e.t, t2: 0 };
+  flush23().then(() => tx23(e.id, cur => cur ? undefined : note)).then(() => { TR23.busy.delete(e.id); TR23.at = 0; if (!$('v23Trade').hidden) renderTrade23(); }).catch(err => {
+    TR23.busy.delete(e.id); TR23.failAt = Date.now(); // stays in the trade box; tried again, unless the database says no for good
+    if (/permission/i.test(String(err && (err.code || err.message || err)))) { TR23.denied = true; back23(e.id, '교환 신청을 보내지 못해서 물건을 돌려받았어요'); }
+  });
+}
+// my things come back from the trade box
+function back23(id, msg) { const b = myBag(), i = (b.tr23 || []).findIndex(e => e.id === id); if (i < 0) return; const [e] = b.tr23.splice(i, 1); put23(b, e.give); moved23(); if (msg) toast(msg); if (!$('v23Trade').hidden) renderTrade23(); }
+function settle23() {
+  if (!can23() || !state.playing) return; const b = myBag(); if (!b || !(b.tr23 || []).length) return; const now = Date.now();
+  b.tr23.slice().forEach(e => {
+    if (TR23.busy.has(e.id)) return; const D = TR23.docs[e.id];
+    if (!D) {
+      if (e.r === 'a' && !e.pub) { if (now - (TR23.failAt || 0) > 8000) publish23(e); return; }
+      const m = TR23.miss[e.id] || (TR23.miss[e.id] = now); if (now - m > 15000 && (e.r === 'a' || now - e.t > 60000)) back23(e.id, '교환이 끝나서 물건을 돌려받았어요'); return;
+    }
+    delete TR23.miss[e.id]; if (!e.pub) { e.pub = 1; saveBag(); }
+    if (D.st === 'p') { if (e.r === 'b' && now - e.t > 60000) back23(e.id, '교환이 안 돼서 물건을 돌려받았어요'); return; }
+    if (D.st === 'a') {
+      const got = e.r === 'a' ? D.back : D.give; b.tr23 = b.tr23.filter(q => q.id !== e.id); put23(b, got); moved23(); TR23.gotQ.push({ who: e.o, got, gave: e.give });
+    } else { const who = famName(e.o); back23(e.id, e.r === 'b' ? `${ga16(who)} 교환을 취소해서 물건을 돌려받았어요` : D.st === 'd' ? `${ga16(who)} 이번엔 괜찮대요. 물건을 돌려받았어요` : '교환 신청을 취소하고 물건을 돌려받았어요'); }
+  });
+  if (!$('v23Trade').hidden && TR23.view === 'home') renderTrade23();
+}
+function showDone23() {
+  if (!TR23.gotQ.length || !$('reward').hidden) return; const q = TR23.gotQ.shift(), royal = q.got.some(x => x.t === 'd' && grade17(x.d) === 2);
+  showReward(`🤝 ${wa16(famName(q.who))} 교환 성공!`, q.got.length ? q.got.map(x => { const I = itemInfo23(x); return { e: x.t === 'd' ? G17[I.g].e : I.e, name: I.n + ' 받았어요!' }; }) : [{ e: '💝', name: `${names23(q.gave)} 선물했어요!` }], 5200);
+  beep([523, 659, 784, 1047, 1319], 0.09, 'triangle'); if (player) { confetti(player.position.clone()); fxRing(player.position.x, state.y + 0.2, player.position.z, 0.5, royal ? 14 : 7, 0xffd34d, 0.9, 0.9); if (royal) fxPillar(player.position.x, player.position.z, state.y, 40, 2.4, 0xffc400, 1.6, 0.7); }
+}
+
+// ---- the three answers ----
+function send23() {
+  const b = myBag(), to = TR23.to, give = picked23('give'), want = picked23('want'); if (!can23() || !to || !(give.length + want.length)) return;
+  if ((b.tr23 || []).filter(e => e.r === 'a').length >= 5) { toast('보낸 교환 신청이 5개나 있어요. 먼저 답을 기다려 봐요!'); return; }
+  const why = room23(b, give, want, myName16()) || room23(bags[to], want, give, famName(to)); if (why) { toast(why); return; }
+  beforeGive23(give); const got = take23(b, give); if (!got) { toast('물건이 바뀌었어요. 다시 골라 주세요'); TR23.give.clear(); renderTrade23(); return; }
+  const e = { id: `${pf.id}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`, r: 'a', o: to, give: got, want, t: Date.now(), pub: 0 };
+  b.tr23 = (b.tr23 || []).concat([e]); moved23(); publish23(e);
+  TR23.view = 'home'; TR23.give.clear(); TR23.want.clear(); renderTrade23(); toast(`🤝 ${famName(to)}에게 교환 신청을 보냈어요! 답이 올 때까지 물건은 교환 상자에 있어요`); beep([659, 784, 1047], 0.08);
+}
+function accept23(id) {
+  const D = TR23.docs[id], b = myBag(); if (!can23() || !D || D.st !== 'p' || D.to !== pf.id || TR23.busy.has(id) || (b.tr23 || []).some(e => e.id === id)) return;
+  const why = room23(b, D.want, D.give, myName16()); if (why) { toast(why); return; }
+  beforeGive23(D.want); const back = take23(b, D.want); if (!back) return;
+  TR23.busy.add(id); b.tr23 = (b.tr23 || []).concat([{ id, r: 'b', o: D.from, give: back, want: [], t: Date.now(), pub: 1 }]); moved23(); $('v23Offer').hidden = true;
+  const done = () => { TR23.busy.delete(id); TR23.at = 0; settle23(); };
+  flush23().then(() => tx23(id, cur => !cur ? null : cur.st !== 'p' ? undefined : { ...cur, st: 'a', back, t2: Date.now() })).then(done).catch(() => { TR23.busy.delete(id); toast('인터넷이 불안해요. 조금 뒤에 다시 확인할게요'); });
+}
+function answer23(id, st) { // 'd' = no thank you, 'c' = I take my offer back
+  const D = TR23.docs[id]; if (!can23() || !D || D.st !== 'p' || TR23.busy.has(id)) return; TR23.busy.add(id); $('v23Offer').hidden = true;
+  tx23(id, cur => !cur ? null : cur.st !== 'p' ? undefined : { ...cur, st, t2: Date.now() }).then(() => { TR23.busy.delete(id); settle23(); if (st === 'd') toast('괜찮다고 대답했어요'); if (!$('v23Trade').hidden) renderTrade23(); }).catch(() => { TR23.busy.delete(id); toast('인터넷이 불안해요. 다시 눌러 주세요'); });
+}
+
+// ---- the window ----
+const el23 = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+const incoming23 = () => pf ? Object.values(TR23.docs).filter(D => D.to === pf.id && D.st === 'p' && !TR23.busy.has(D.id)).sort((a, c) => c.t - a.t) : [];
+function openTrade23(to) { if (!pf) return; sub23(); Object.assign(TR23, { view: to ? 'make' : 'home', to: to || '' }); TR23.give.clear(); TR23.want.clear(); $('store').hidden = true; $('v23Trade').hidden = false; renderTrade23(); }
+function picked23(side) { const G = goods23(side === 'give' ? myBag() : bags[TR23.to]), all = [...G.d, ...G.w, ...G.r], out = []; all.forEach(g => { const n = Math.min(g.n, TR23[side].get(g.key) || 0); for (let i = 0; i < n; i++) out.push(g.x); }); return out; }
+function pair23(box, l1, a, l2, c) {
+  const row = el23('div', 'v23-pair'); [[l1, a], [l2, c]].forEach(([l, L], i) => { if (i) row.append(el23('div', 'v23-arrow', '⇄')); const s = el23('div', 'v23-side'); s.append(el23('div', 'v23-lab', l)); const it = el23('div', 'items'); if (L.length) L.forEach(x => it.append(card23(x))); else it.append(el23('div', 'v23-none', '🎁 없음')); s.append(it); row.append(s); }); box.append(row);
+}
+function renderTrade23() {
+  const box = $('v23Body'), sc = box.parentElement.scrollTop; box.textContent = '';
+  if (!can23()) { box.append(el23('p', 'note', TR23.denied ? '지금은 교환을 할 수 없어요. 인터넷을 확인하고 새로고침해 주세요.' : '가족과 연결하는 중이에요... 연결되면 교환할 수 있어요.')); return; }
+  if (TR23.view === 'make') renderMake23(box); else renderHome23(box); box.parentElement.scrollTop = sc;
+}
+function renderHome23(box) {
+  const b = myBag(), inc = incoming23(), out = (b.tr23 || []).filter(e => e.r === 'a');
+  if (inc.length) { box.append(el23('div', 'v23-h', '💌 나에게 온 교환 신청')); inc.forEach(D => { const w = el23('button', 'v23-row new'); w.append(el23('span', 'e', famOf(D.from).emoji)); const t = el23('span', 't'); t.append(el23('b', '', `${famName(D.from)}의 신청`), el23('small', '', `받을 것: ${names23(D.give)}`), el23('small', '', `줄 것: ${D.want.length ? names23(D.want) : '없음 (선물이에요!)'}`)); w.append(t, el23('span', 'go', '보기')); w.onclick = () => openOffer23(D.id); box.append(w); }); }
+  box.append(el23('div', 'v23-h', '👪 누구와 교환할까요?')); const P = el23('div', 'v16-row');
+  FAMILY.filter(f => f.id !== pf.id).forEach(f => { const w = el23('button', 'v16-pick'); w.append(el23('span', 'e', f.emoji), el23('span', '', f.name)); w.onclick = () => { TR23.to = f.id; TR23.view = 'make'; TR23.give.clear(); TR23.want.clear(); renderTrade23(); box.parentElement.scrollTop = 0; }; P.append(w); }); box.append(P);
+  if (out.length) { box.append(el23('div', 'v23-h', '📤 내가 보낸 신청 (물건은 교환 상자에 있어요)')); out.forEach(e => { const w = el23('div', 'v23-row'); w.append(el23('span', 'e', famOf(e.o).emoji)); const t = el23('span', 't'); t.append(el23('b', '', `${famName(e.o)} · ${TR23.docs[e.id] ? '답을 기다려요' : '보내는 중'}`), el23('small', '', `줄 것: ${names23(e.give)}`), el23('small', '', `받을 것: ${e.want.length ? names23(e.want) : '없음 (선물)'}`)); const x = el23('button', 'v16-no', '취소'); x.disabled = !TR23.docs[e.id]; x.onclick = () => answer23(e.id, 'c'); w.append(t, x); box.append(w); }); }
+  const old = Object.values(TR23.docs).filter(D => D.st === 'a' && (D.from === pf.id || D.to === pf.id)).sort((a, c) => c.t2 - a.t2).slice(0, 5);
+  if (old.length) { box.append(el23('div', 'v23-h', '📜 최근에 한 교환')); const ul = el23('ul', 'v16-hist'); old.forEach(D => { const me = D.from === pf.id, d = new Date(D.t2); ul.append(el23('li', '', `${wa16(famName(me ? D.to : D.from))}: ${names23(me ? D.give : D.back)} ⇄ ${names23(me ? D.back : D.give)} (${d.getMonth() + 1}/${d.getDate()})`)); }); box.append(ul); }
+  box.append(el23('p', 'note', '무기, 방어구, 드래곤을 서로 바꿀 수 있어요. 상대방이 "좋아요"를 눌러야 바뀌고, 지금 접속 안 한 가족에게도 보낼 수 있어요. 드래곤은 레벨과 능력을 그대로 가지고 가요!'));
+}
+function renderMake23(box) {
+  const to = TR23.to, nm = famName(to), top = el23('div', 'v16-row'), bk = el23('button', 'v16-msg', '← 뒤로'); bk.onclick = () => { TR23.view = 'home'; renderTrade23(); }; top.append(bk, el23('span', 'v23-to', `${famOf(to).emoji} ${wa16(nm)} 교환`)); box.append(top);
+  const wrap = el23('div', 'v23-make');
+  [['give', '📤 내가 줄 것', myBag()], ['want', `📥 ${nm}에게 받고 싶은 것`, bags[to]]].forEach(([side, title, b]) => {
+    const s = el23('div', 'v23-col ' + side), G = goods23(b), sel = TR23[side], total = picked23(side).length; s.append(el23('div', 'v23-h', `${title} (${total}/${MAX_ITEMS23})`));
+    const tabs = el23('div', 'v23-tabs'); [['d', '🐲 드래곤'], ['w', '⚔️ 무기'], ['r', '🛡️ 방어구']].forEach(([k, n]) => { const t = el23('button', TR23.tab[side] === k ? 'on' : '', `${n} ${G[k].reduce((a, g) => a + g.n, 0)}`); t.onclick = () => { TR23.tab[side] = k; renderTrade23(); }; tabs.append(t); }); s.append(tabs);
+    const it = el23('div', 'items v23-pick'), L = G[TR23.tab[side]]; if (!L.length) it.append(el23('div', 'v23-none', '아직 없어요'));
+    L.forEach(g => { const n = Math.min(g.n, sel.get(g.key) || 0); it.append(card23(g.x, n, () => { let m = n + 1; if (m > g.n) m = 0; else if (total >= MAX_ITEMS23) { if (n) m = 0; else { toast(`한 번에 ${MAX_ITEMS23}개까지 고를 수 있어요`); return; } } if (m) sel.set(g.key, m); else sel.delete(g.key); const y = it.scrollTop; renderTrade23(); const q = $('v23Body').querySelector(`.v23-col.${side} .v23-pick`); if (q) q.scrollTop = y; }, g.n)); });
+    s.append(it); wrap.append(s);
+  }); box.append(wrap);
+  const give = picked23('give'), want = picked23('want'), ok = give.length + want.length > 0, why = ok ? room23(myBag(), give, want, myName16()) || room23(bags[to], want, give, nm) : '';
+  const f = el23('div', 'v23-foot'); if (ok) { f.append(el23('div', 'v23-sum', `📤 ${give.length ? names23(give) : '없음'}  ⇄  📥 ${want.length ? names23(want) : '없음'}`)); if (why) f.append(el23('div', 'v16-net', why)); }
+  const go = el23('button', 'v16-go', !ok ? '바꿀 물건을 골라요' : !want.length ? `🎁 ${nm}에게 선물하기` : !give.length ? `🙏 ${nm}에게 달라고 부탁하기` : `🤝 ${nm}에게 교환 신청하기`); go.disabled = !ok || !!why; go.onclick = send23; f.append(go); box.append(f);
+}
+function openOffer23(id) { TR23.offer = id; TR23.seen.add(id); $('v23Offer').hidden = false; renderOffer23(); }
+function renderOffer23() {
+  const D = TR23.docs[TR23.offer], box = $('v23OfferB'); if (!D || D.st !== 'p' || !pf || D.to !== pf.id) { $('v23Offer').hidden = true; return; }
+  const nm = famName(D.from); $('v23OfferT').textContent = D.want.length ? (D.give.length ? `🤝 ${ga16(nm)} 교환하재요!` : `🙏 ${ga16(nm)} 부탁했어요!`) : `🎁 ${ga16(nm)} 선물을 보냈어요!`; box.textContent = '';
+  pair23(box, '📥 내가 받아요', D.give, '📤 내가 줘요', D.want);
+  const why = room23(myBag(), D.want, D.give, myName16()); if (why) box.append(el23('div', 'v16-net', why));
+  const r = el23('div', 'v23-ans'), y = el23('button', 'v16-go', D.want.length ? '😊 좋아요, 바꿀래요!' : '💖 고마워요, 받을래요!'), n = el23('button', 'v16-no', '괜찮아요'); y.disabled = !!why; y.onclick = () => accept23(D.id); n.onclick = () => answer23(D.id, 'd'); r.append(y, n); box.append(r);
+}
+$('v23TradeBtn').onclick = () => openTrade23();
+$('v23X').onclick = () => { $('v23Trade').hidden = true; };
+$('v23OfferX').onclick = () => { $('v23Offer').hidden = true; };
+
+// ---- twice a second: answers, new offers, the red number on the button ----
+function tradeTick23() {
+  const now = Date.now(), tb = $('v23TradeBtn'), show = !!(state.playing && pf); if (tb.hidden === show) tb.hidden = !show; if (!show || now < TR23.at) return; TR23.at = now + 500;
+  sub23(); if (!can23()) return; settle23(); showDone23();
+  const inc = incoming23(), bd = $('v23Badge'); bd.hidden = !inc.length; if (bd.textContent !== String(inc.length)) bd.textContent = inc.length;
+  const D = inc.find(q => !TR23.seen.has(q.id)); if (!D) { tidy23(now); return; }
+  const fighting = (state.loc === 'war' && warOn()) || (state.loc === 'royal' && RY17.fight) || (state.loc === 'emperor' && EM19.fight), busy = uiBusy() || V19.drv || V11.ride || !$('v23Trade').hidden || !$('v23Offer').hidden || !$('confirmBox').hidden || !$('reward').hidden || state.flying;
+  if (fighting || busy) { if (TR23.told !== D.id) { TR23.told = D.id; toast(`🤝 ${famName(D.from)}에게서 교환 신청이 왔어요! 🤝 교환 버튼을 눌러 봐요`); beep([784, 988], 0.08); } return; }
+  beep([784, 988, 1319], 0.08); openOffer23(D.id);
+}
+// notes that ended two months ago are thrown away by the person who wrote them
+function tidy23(now) { if (now < (TR23.tidyAt || 0)) return; TR23.tidyAt = now + 600000; Object.values(TR23.docs).forEach(D => { if (D.from === pf.id && D.st !== 'p' && D.t2 && now - D.t2 > 60 * 86400000 && !(myBag().tr23 || []).some(e => e.id === D.id)) db.doc('trade23/' + D.id).del().catch(() => {}); }); }
+window.__v23 = { V23, TR23, more23, regalia23, thumb23, openTrade23, openOffer23, send23, accept23, answer23, settle23, goods23, room23, take23, put23, tradeTick23, myBag: () => myBag(), bags, slots17, addDragon17, swap17, openDrg17, myDrgObjs17, pdLevel, get remotes() { return remotes; }, get player() { return player; }, state, camera, scene, renderer, openStore: m => openStore(m), setTab: t => { storeTab = t; renderStore(); }, saveBag: () => saveBag(), rideables19, openRidePick19: L => openRidePick19(L) };
 
 // ======================= v19 ⑨ 매 프레임 · 저장 · 행동 버튼 =======================
 cleanBag = (_cb => function (v) {
